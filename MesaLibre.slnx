@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/Backend/">
+    <Project Path="src/Backend/MesaLibre.Api/MesaLibre.Api.csproj" />
+    <Project Path="src/Backend/MesaLibre.Data/MesaLibre.Data.csproj" />
+    <Project Path="src/Backend/MesaLibre.Domain/MesaLibre.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Frontend/">
+    <Project Path="src/Frontend/MesaLibre.Console/MesaLibre.Console.csproj" />
+  </Folder>
+</Solution>
