@@ -1,4 +1,9 @@
-﻿using System;
+﻿// ------------------------------------------------------------
+// Proyecto: MesaLibre
+// Autora: Irene Jiménez Rubio - 2026
+// ------------------------------------------------------------
+
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Text;
@@ -63,7 +68,7 @@ namespace MesaLibre.Data.DataSets
 
             foreach (DataTable tabla in Tables)
             {
-                var id = tabla.Columns["Id"];
+                DataColumn id = tabla.Columns["Id"];
                 if (id is null || !id.AutoIncrement) continue;
 
                 id.AutoIncrementStep = -1;
@@ -75,9 +80,9 @@ namespace MesaLibre.Data.DataSets
 
         private void CrearTablaJuegos()
         {
-            var t = Tables.Add(TablaJuegos);
+            DataTable t = Tables.Add(TablaJuegos);
 
-            var id = t.Columns.Add("Id", typeof(int));
+            DataColumn id = t.Columns.Add("Id", typeof(int));
             id.AutoIncrement = true;
             id.AutoIncrementSeed = 1;
             id.AutoIncrementStep = 1;

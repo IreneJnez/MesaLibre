@@ -1,4 +1,9 @@
-﻿using MesaLibre.Domain.Enums;
+﻿// ------------------------------------------------------------
+// Proyecto: MesaLibre
+// Autora: Irene Jiménez Rubio - 2026
+// ------------------------------------------------------------
+
+using MesaLibre.Domain.Enums;
 using System;
 using System.Collections.Generic;
 using System.Text;

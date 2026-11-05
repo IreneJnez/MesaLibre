@@ -1,4 +1,9 @@
-﻿using System.Diagnostics;
+﻿// ------------------------------------------------------------
+// Proyecto: MesaLibre
+// Autora: Irene Jiménez Rubio - 2026
+// ------------------------------------------------------------
+
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using CsvHelper;
@@ -52,11 +57,11 @@ namespace MesaLibre.Data.Import
 
             while (csv.Read())
             {
-                var fila = csv.Parser.Row;
+                int fila = csv.Parser.Row;
 
                 try
                 {
-                    var datos = csv.GetRecord<FilaCsv>();
+                    FilaCsv datos = csv.GetRecord<FilaCsv>();
 
                     if (string.IsNullOrWhiteSpace(datos.Nombre))
                     {
@@ -65,15 +70,15 @@ namespace MesaLibre.Data.Import
                         continue;
                     }
 
-                    var juego = CrearJuego(datos);
+                    Juego juego = CrearJuego(datos);
 
-                    foreach (var nombre in Separar(datos.Categorias))
+                    foreach (string nombre in Separar(datos.Categorias))
                         juego.Categorias.Add(ObtenerOCrear(categorias, nombre, n => new Categoria { Nombre = n }));
 
-                    foreach (var nombre in Separar(datos.Mecanicas))
+                    foreach (string nombre in Separar(datos.Mecanicas))
                         juego.Mecanicas.Add(ObtenerOCrear(mecanicas, nombre, n => new Mecanica { Nombre = n }));
 
-                    foreach (var nombre in Separar(datos.Disenadores))
+                    foreach (string nombre in Separar(datos.Disenadores))
                         juego.Disenadores.Add(ObtenerOCrear(disenadores, nombre, n => new Disenador { Nombre = n }));
 
                     resultado.Juegos.Add(juego);
@@ -97,8 +102,8 @@ namespace MesaLibre.Data.Import
 
         private static Juego CrearJuego(FilaCsv d)
         {
-            var minJugadores = d.MinJugadores ?? 1;
-            var minDuracion = d.MinDuracion ?? 0;
+            int minJugadores = d.MinJugadores ?? 1;
+            int minDuracion = d.MinDuracion ?? 0;
 
             return new Juego
             {
@@ -129,7 +134,7 @@ namespace MesaLibre.Data.Import
 
         private static T ObtenerOCrear<T>(Dictionary<string, T> catalogo, string nombre, Func<string, T> crear)
         {
-            if (!catalogo.TryGetValue(nombre, out var elemento))
+            if (!catalogo.TryGetValue(nombre, out T elemento))
             {
                 elemento = crear(nombre);
                 catalogo[nombre] = elemento;
@@ -140,7 +145,7 @@ namespace MesaLibre.Data.Import
         private static int ExtraerBggId(string? url)
         {
             if (url is null) return 0;
-            var coincidencia = RegexBggId().Match(url);
+            Match coincidencia = RegexBggId().Match(url);
             return coincidencia.Success ? int.Parse(coincidencia.Groups[1].Value) : 0;
         }
     }

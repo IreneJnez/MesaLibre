@@ -1,4 +1,9 @@
-﻿using MesaLibre.Data.Import;
+﻿// ------------------------------------------------------------
+// Proyecto: MesaLibre
+// Autora: Irene Jiménez Rubio - 2026
+// ------------------------------------------------------------
+
+using MesaLibre.Data.Import;
 using MesaLibre.Data.Interfaces;
 using MesaLibre.Domain.Common;
 using MesaLibre.Domain.Entidades;
@@ -21,19 +26,19 @@ namespace MesaLibre.Data.DataSets
         private readonly MesaLibreDataSet _dsMesaLibre = new();
         private readonly object _bloqueo = new();
 
-        // ------------------------------------------------------------------ Consultas
+        // -------------- Consultas ------------------------------------------
         public Task<ResultadoPaginado<Juego>> BuscarAsync(FiltroJuegos filtro)
         {
             lock (_bloqueo)
             {
-                var pagina = Math.Max(filtro.Pagina, 1);
-                var tamano = Math.Clamp(filtro.TamanoPagina, 1, TamanoPaginaMaximo);
+                int pagina = Math.Max(filtro.Pagina, 1);
+                int tamano = Math.Clamp(filtro.TamanoPagina, 1, TamanoPaginaMaximo);
 
                 IEnumerable<DataRow> consulta = _dsMesaLibre.Juegos.AsEnumerable();
 
                 if (!string.IsNullOrWhiteSpace(filtro.Texto))
                 {
-                    var texto = filtro.Texto.Trim();
+                    string texto = filtro.Texto.Trim();
                     consulta = consulta.Where(r =>
                         r.Field<string>("Nombre")!.Contains(texto, StringComparison.OrdinalIgnoreCase) ||
                         (r.Field<string?>("Descripcion")?.Contains(texto, StringComparison.OrdinalIgnoreCase) ?? false));
@@ -62,8 +67,7 @@ namespace MesaLibre.Data.DataSets
                     int? categoriaId = BuscarIdPorNombre(_dsMesaLibre.Categorias, filtro.Categoria);
                     if (categoriaId is null) return Task.FromResult(Vacio(pagina, tamano));
 
-                    consulta = consulta.Where(r => r.GetChildRows(MesaLibreDataSet.RelJuegoCategorias)
-                                                    .Any(j => j.Field<int>("CategoriaId") == categoriaId));
+                    consulta = consulta.Where(r => r.GetChildRows(MesaLibreDataSet.RelJuegoCategorias).Any(j => j.Field<int>("CategoriaId") == categoriaId));
                 }
 
                 if (!string.IsNullOrWhiteSpace(filtro.Mecanica))
@@ -71,16 +75,15 @@ namespace MesaLibre.Data.DataSets
                     int? mecanicaId = BuscarIdPorNombre(_dsMesaLibre.Mecanicas, filtro.Mecanica);
                     if (mecanicaId is null) return Task.FromResult(Vacio(pagina, tamano));
 
-                    consulta = consulta.Where(r => r.GetChildRows(MesaLibreDataSet.RelJuegoMecanicas)
-                                                    .Any(j => j.Field<int>("MecanicaId") == mecanicaId));
+                    consulta = consulta.Where(r => r.GetChildRows(MesaLibreDataSet.RelJuegoMecanicas).Any(j => j.Field<int>("MecanicaId") == mecanicaId));
                 }
 
                 consulta = Ordenar(consulta, filtro.Orden);
 
                 // Se materializa una vez para contar y paginar sobre lo mismo
-                var filas = consulta.ToList();
+                List<DataRow> filas = consulta.ToList();
 
-                var resultado = new ResultadoPaginado<Juego>
+                ResultadoPaginado<Juego> resultado = new ResultadoPaginado<Juego>
                 {
                     Elementos = filas.Skip((pagina - 1) * tamano).Take(tamano).Select(Mapear).ToList(),
                     Total = filas.Count,
@@ -96,7 +99,7 @@ namespace MesaLibre.Data.DataSets
         {
             lock (_bloqueo)
             {
-                var fila = _dsMesaLibre.Juegos.Rows.Find(id);
+                DataRow? fila = _dsMesaLibre.Juegos.Rows.Find(id);
                 return Task.FromResult(fila is null ? null : Mapear(fila));
             }
         }
@@ -133,14 +136,14 @@ namespace MesaLibre.Data.DataSets
             }
         }
 
-        // ------------------------------------------------------------------ Escritura
+        // -------------- Escritura ------------------------------------------
         public Task<int> CrearAsync(Juego juego)
         {
             Validar(juego);
 
             lock (_bloqueo)
             {
-                var fila = _dsMesaLibre.Juegos.NewRow();
+                DataRow? fila = _dsMesaLibre.Juegos.NewRow();
                 Rellenar(fila, juego);
                 _dsMesaLibre.Juegos.Rows.Add(fila);
 
@@ -159,17 +162,17 @@ namespace MesaLibre.Data.DataSets
 
             lock (_bloqueo)
             {
-                var fila = _dsMesaLibre.Juegos.Rows.Find(juego.Id);
+                DataRow? fila = _dsMesaLibre.Juegos.Rows.Find(juego.Id);
                 if (fila is null) return Task.FromResult(false);
 
                 Rellenar(fila, juego);
 
                 // Se borran sus vínculos y se vuelven a crear con los nuevos
-                foreach (var relacion in new[] { MesaLibreDataSet.RelJuegoCategorias,
+                foreach (string relacion in new[] { MesaLibreDataSet.RelJuegoCategorias,
                                              MesaLibreDataSet.RelJuegoMecanicas,
                                              MesaLibreDataSet.RelJuegoDisenadores })
                 {
-                    foreach (var hija in fila.GetChildRows(relacion))
+                    foreach (DataRow hija in fila.GetChildRows(relacion))
                         hija.Delete();
                 }
                 _dsMesaLibre.AcceptChanges();   // quita del todo las filas borradas antes de volver a añadirlas
@@ -185,10 +188,10 @@ namespace MesaLibre.Data.DataSets
         {
             lock (_bloqueo)
             {
-                var fila = _dsMesaLibre.Juegos.Rows.Find(id);
+                DataRow? fila = _dsMesaLibre.Juegos.Rows.Find(id);
                 if (fila is null) return Task.FromResult(false);
 
-                var nombre = fila.Field<string>("Nombre");
+                string nombre = fila.Field<string>("Nombre");
                 fila.Delete();          // las relaciones borran en cascada sus filas intermedias
                 _dsMesaLibre.AcceptChanges();
 
@@ -206,21 +209,21 @@ namespace MesaLibre.Data.DataSets
 
                 try
                 {
-                    foreach (var c in datos.Categorias) c.Id = InsertarCatalogo(_dsMesaLibre.Categorias, c.Nombre);
-                    foreach (var m in datos.Mecanicas) m.Id = InsertarCatalogo(_dsMesaLibre.Mecanicas, m.Nombre);
-                    foreach (var d in datos.Disenadores) d.Id = InsertarCatalogo(_dsMesaLibre.Disenadores, d.Nombre);
+                    foreach (Categoria c in datos.Categorias) c.Id = InsertarCatalogo(_dsMesaLibre.Categorias, c.Nombre);
+                    foreach (Mecanica m in datos.Mecanicas) m.Id = InsertarCatalogo(_dsMesaLibre.Mecanicas, m.Nombre);
+                    foreach (Disenador d in datos.Disenadores) d.Id = InsertarCatalogo(_dsMesaLibre.Disenadores, d.Nombre);
 
-                    foreach (var juego in datos.Juegos)
+                    foreach (Juego juego in datos.Juegos)
                     {
-                        var fila = _dsMesaLibre.Juegos.NewRow();
+                        DataRow fila = _dsMesaLibre.Juegos.NewRow();
                         Rellenar(fila, juego);
                         _dsMesaLibre.Juegos.Rows.Add(fila);
                         juego.Id = fila.Field<int>("Id");
 
                         // Los catálogos ya tienen Id: el importador comparte los objetos entre juegos
-                        foreach (var c in juego.Categorias) _dsMesaLibre.JuegosCategorias.Rows.Add(juego.Id, c.Id);
-                        foreach (var m in juego.Mecanicas) _dsMesaLibre.JuegosMecanicas.Rows.Add(juego.Id, m.Id);
-                        foreach (var d in juego.Disenadores) _dsMesaLibre.JuegosDisenadores.Rows.Add(juego.Id, d.Id);
+                        foreach (Categoria c in juego.Categorias) _dsMesaLibre.JuegosCategorias.Rows.Add(juego.Id, c.Id);
+                        foreach (Mecanica m in juego.Mecanicas) _dsMesaLibre.JuegosMecanicas.Rows.Add(juego.Id, m.Id);
+                        foreach (Disenador d in juego.Disenadores) _dsMesaLibre.JuegosDisenadores.Rows.Add(juego.Id, d.Id);
                     }
 
                     _dsMesaLibre.EnforceConstraints = true;    // aquí se comprueban claves y relaciones de golpe
@@ -239,7 +242,7 @@ namespace MesaLibre.Data.DataSets
             }
         }
 
-        // ------------------------------------------------------------------ Ayudantes
+        // -------------- Ayudantes ------------------------------------------
         private static void Validar(Juego juego)
         {
             if (string.IsNullOrWhiteSpace(juego.Nombre))
@@ -276,27 +279,27 @@ namespace MesaLibre.Data.DataSets
         /// <summary>Convierte una fila en Juego, con sus categorías, mecánicas y diseñadores.</summary>
         private static Juego Mapear(DataRow r)
         {
-            var juego = new Juego
+            Juego juego = new Juego
             {
-                Id = r.Field<int>("Id"),
-                BggId = r.Field<int>("BggId"),
-                Nombre = r.Field<string>("Nombre")!,
-                Descripcion = r.Field<string?>("Descripcion"),
+                Id              = r.Field<int>("Id"),
+                BggId           = r.Field<int>("BggId"),
+                Nombre          = r.Field<string>("Nombre")!,
+                Descripcion     = r.Field<string?>("Descripcion"),
                 AnioPublicacion = r.Field<int?>("AnioPublicacion"),
-                Url = r.Field<string?>("Url"),
-                ImagenUrl = r.Field<string?>("ImagenUrl"),
-                MinJugadores = r.Field<int>("MinJugadores"),
-                MaxJugadores = r.Field<int>("MaxJugadores"),
-                MinDuracion = r.Field<int>("MinDuracion"),
-                MaxDuracion = r.Field<int>("MaxDuracion"),
-                EdadMinima = r.Field<int>("EdadMinima"),
-                Complejidad = r.Field<double>("Complejidad"),
+                Url             = r.Field<string?>("Url"),
+                ImagenUrl       = r.Field<string?>("ImagenUrl"),
+                MinJugadores    = r.Field<int>("MinJugadores"),
+                MaxJugadores    = r.Field<int>("MaxJugadores"),
+                MinDuracion     = r.Field<int>("MinDuracion"),
+                MaxDuracion     = r.Field<int>("MaxDuracion"),
+                EdadMinima      = r.Field<int>("EdadMinima"),
+                Complejidad     = r.Field<double>("Complejidad"),
                 ValoracionMedia = r.Field<double>("ValoracionMedia"),
                 NumValoraciones = r.Field<int>("NumValoraciones"),
-                RankingGeneral = r.Field<int>("RankingGeneral"),
-                Propietarios = r.Field<int>("Propietarios"),
-                EnListaDeseos = r.Field<int>("EnListaDeseos"),
-                PrecioAmazon = r.Field<decimal?>("PrecioAmazon")
+                RankingGeneral  = r.Field<int>("RankingGeneral"),
+                Propietarios    = r.Field<int>("Propietarios"),
+                EnListaDeseos   = r.Field<int>("EnListaDeseos"),
+                PrecioAmazon    = r.Field<decimal?>("PrecioAmazon")
             };
 
             // Fila del juego → filas intermedias → fila del catálogo
@@ -321,13 +324,13 @@ namespace MesaLibre.Data.DataSets
         /// <summary>Enlaza el juego con sus catálogos; los que no existen se crean.</summary>
         private void VincularCatalogos(Juego juego)
         {
-            foreach (var id in IdsCatalogo(_dsMesaLibre.Categorias, juego.Categorias.Select(c => (c.Id, c.Nombre))))
+            foreach (int id in IdsCatalogo(_dsMesaLibre.Categorias, juego.Categorias.Select(c => (c.Id, c.Nombre))))
                 _dsMesaLibre.JuegosCategorias.Rows.Add(juego.Id, id);
 
-            foreach (var id in IdsCatalogo(_dsMesaLibre.Mecanicas, juego.Mecanicas.Select(m => (m.Id, m.Nombre))))
+            foreach (int id in IdsCatalogo(_dsMesaLibre.Mecanicas, juego.Mecanicas.Select(m => (m.Id, m.Nombre))))
                 _dsMesaLibre.JuegosMecanicas.Rows.Add(juego.Id, id);
 
-            foreach (var id in IdsCatalogo(_dsMesaLibre.Disenadores, juego.Disenadores.Select(d => (d.Id, d.Nombre))))
+            foreach (int id in IdsCatalogo(_dsMesaLibre.Disenadores, juego.Disenadores.Select(d => (d.Id, d.Nombre))))
                 _dsMesaLibre.JuegosDisenadores.Rows.Add(juego.Id, id);
         }
 
@@ -337,7 +340,7 @@ namespace MesaLibre.Data.DataSets
         /// </summary>
         private static HashSet<int> IdsCatalogo(DataTable tabla, IEnumerable<(int Id, string Nombre)> elementos)
         {
-            var ids = new HashSet<int>();
+            HashSet<int> ids = new HashSet<int>();
 
             foreach (var (id, nombre) in elementos)
             {
@@ -366,7 +369,7 @@ namespace MesaLibre.Data.DataSets
 
         private static int InsertarCatalogo(DataTable tabla, string nombre)
         {
-            var fila = tabla.NewRow();
+            DataRow fila = tabla.NewRow();
             fila["Nombre"] = nombre.Trim();
             tabla.Rows.Add(fila);
             return fila.Field<int>("Id");

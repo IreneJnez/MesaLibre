@@ -1,4 +1,9 @@
-﻿using MesaLibre.Data.Import;
+﻿// ------------------------------------------------------------
+// Proyecto: MesaLibre
+// Autora: Irene Jiménez Rubio - 2026
+// ------------------------------------------------------------
+
+using MesaLibre.Data.Import;
 using MesaLibre.Domain.Common;
 using MesaLibre.Domain.Entidades;
 using MesaLibre.Domain.Filtros;

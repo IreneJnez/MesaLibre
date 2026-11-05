@@ -1,4 +1,9 @@
-﻿using CsvHelper.Configuration.Attributes;
+﻿// ------------------------------------------------------------
+// Proyecto: MesaLibre
+// Autora: Irene Jiménez Rubio - 2026
+// ------------------------------------------------------------
+
+using CsvHelper.Configuration.Attributes;
 
 namespace MesaLibre.Data.Import
 {

@@ -1,4 +1,9 @@
-﻿using System;
+﻿// ------------------------------------------------------------
+// Proyecto: MesaLibre
+// Autora: Irene Jiménez Rubio - 2026
+// ------------------------------------------------------------
+
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -19,7 +24,7 @@ namespace MesaLibre.Domain.Logging
 
         public static void Error(string mensaje, Exception? ex = null)
         {
-            var texto = ex is null ? mensaje : $"{mensaje}{Environment.NewLine}{ex}";
+            string texto = ex is null ? mensaje : $"{mensaje}{Environment.NewLine}{ex}";
             Escribir("ERROR", texto);
         }
 
@@ -28,8 +33,8 @@ namespace MesaLibre.Domain.Logging
             try
             {
                 Directory.CreateDirectory(Carpeta);
-                var archivo = Path.Combine(Carpeta, $"{DateTime.Now:yyyy-MM-dd}.log");
-                var linea = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [{nivel}] {mensaje}{Environment.NewLine}";
+                string archivo = Path.Combine(Carpeta, $"{DateTime.Now:yyyy-MM-dd}.log");
+                string linea = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [{nivel}] {mensaje}{Environment.NewLine}";
 
                 lock (Bloqueo)
                 {

@@ -15,4 +15,8 @@
     <ProjectReference Include="..\MesaLibre.Domain\MesaLibre.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Controllers\" />
+  </ItemGroup>
+
 </Project>

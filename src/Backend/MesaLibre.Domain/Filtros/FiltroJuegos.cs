@@ -1,3 +1,8 @@
+// ------------------------------------------------------------
+// Proyecto: MesaLibre
+// Autora: Irene Jiménez Rubio - 2026
+// ------------------------------------------------------------
+
 namespace MesaLibre.Domain.Filtros;
 
 /// <summary>
