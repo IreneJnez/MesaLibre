@@ -1,6 +1,86 @@
-@MesaLibre.Api_HostAddress = http://localhost:5028
+@api = https://localhost:7177
 
-GET {{MesaLibre.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Volver a importar el CSV
+POST {{api}}/api/importacion
+
+### Primera página por ranking
+GET {{api}}/api/juegos
+
+### Para 4 jugadores, máximo 60 minutos, mejor valorados
+GET {{api}}/api/juegos?jugadores=4&duracionMaxima=60&orden=Valoracion&tamanoPagina=5
+
+### Cooperativos ligeros
+GET {{api}}/api/juegos?mecanica=Cooperative%20Game&complejidadMaxima=2&tamanoPagina=5
+
+### Buscar por texto
+GET {{api}}/api/juegos?texto=catan
+
+### Un juego por Id
+GET {{api}}/api/juegos/1
+
+### No existe → 404
+GET {{api}}/api/juegos/99999
+
+### Categorías y mecánicas (para desplegables)
+GET {{api}}/api/juegos/categorias
 
 ###
+GET {{api}}/api/juegos/mecanicas
+
+### Crear un juego (devuelve 201 y su Id)
+POST {{api}}/api/juegos
+Content-Type: application/json
+
+{
+  "nombre": "Mi juego de prueba",
+  "descripcion": "Inventado para probar la API",
+  "anioPublicacion": 2026,
+  "minJugadores": 2,
+  "maxJugadores": 4,
+  "minDuracion": 30,
+  "maxDuracion": 45,
+  "edadMinima": 10,
+  "complejidad": 2.1,
+  "categorias": ["Fantasy", "Categoría nueva"],
+  "mecanicas": ["Hand Management"],
+  "disenadores": ["Irene"]
+}
+
+### Editar (cambia el 2001 por el Id que te devolvió el POST)
+PUT {{api}}/api/juegos/2001
+Content-Type: application/json
+
+{
+  "nombre": "Mi juego de prueba (editado)",
+  "minJugadores": 1,
+  "maxJugadores": 5,
+  "minDuracion": 20,
+  "maxDuracion": 40,
+  "edadMinima": 8,
+  "complejidad": 1.8,
+  "categorias": ["Fantasy"],
+  "mecanicas": ["Hand Management", "Dice Rolling"],
+  "disenadores": ["Irene"]
+}
+
+### Datos no válidos → 400 (sin nombre y jugadores fuera de rango)
+POST {{api}}/api/juegos
+Content-Type: application/json
+
+{
+  "nombre": "",
+  "minJugadores": 0
+}
+
+### Mínimo mayor que máximo → 400 desde el repositorio (pasa por ManejadorErrores y queda en el log)
+POST {{api}}/api/juegos
+Content-Type: application/json
+
+{
+  "nombre": "Juego imposible",
+  "minJugadores": 5,
+  "maxJugadores": 2
+}
+
+### Borrar
+DELETE {{api}}/api/juegos/2001
