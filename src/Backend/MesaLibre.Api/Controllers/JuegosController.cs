@@ -1,23 +1,31 @@
-﻿using MesaLibre.Api.Dtos;
+﻿// ------------------------------------------------------------
+// Proyecto: MesaLibre
+// Autora: Irene Jiménez Rubio - 2026
+// ------------------------------------------------------------
+
+using MesaLibre.Api.Dtos;
 using MesaLibre.Api.Mapping;
 using MesaLibre.Data.Interfaces;
 using MesaLibre.Domain.Common;
 using MesaLibre.Domain.Entidades;
 using MesaLibre.Domain.Filtros;
 using MesaLibre.Domain.Logging;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MesaLibre.Api.Controllers;
 
 /// <summary>
 /// CRUD de juegos. Solo conoce IJuegoRepository: no sabe si detrás hay DataSet o MySQL.
+/// Exige token (cualquier rol).
 /// </summary>
 [ApiController]
+[Authorize]
 [Route("api/juegos")]
 public class JuegosController(IJuegoRepository repositorio) : ControllerBase
 {
     /// <summary>
-    /// GET api/juegos?jugadores=4&amp;duracionMaxima=60&amp;orden=Valoracion&amp;pagina=1&amp;tamanoPagina=10
+    /// GET api/juegos
     /// Todos los filtros son opcionales.
     /// </summary>
     [HttpGet]
