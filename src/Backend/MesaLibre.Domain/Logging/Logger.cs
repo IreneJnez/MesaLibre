@@ -15,7 +15,7 @@ namespace MesaLibre.Domain.Logging
     /// </summary>
     public static class Logger
     {
-        private static readonly string Carpeta = Path.Combine(AppContext.BaseDirectory, "logs");
+        private static readonly string Carpeta = ObtenerCarpetaLogs();
         private static readonly object Bloqueo = new();
 
         public static void Info(string mensaje) => Escribir("INFO", mensaje);
@@ -26,6 +26,24 @@ namespace MesaLibre.Domain.Logging
         {
             string texto = ex is null ? mensaje : $"{mensaje}{Environment.NewLine}{ex}";
             Escribir("ERROR", texto);
+        }
+
+        private static string ObtenerCarpetaLogs()
+        {
+            DirectoryInfo? carpeta = new DirectoryInfo(AppContext.BaseDirectory);
+
+            while (carpeta is not null)
+            {
+                if (Directory.Exists(Path.Combine(carpeta.FullName, "data")) &&
+                    Directory.Exists(Path.Combine(carpeta.FullName, "src")))
+                {
+                    return Path.Combine(carpeta.FullName, "log");
+                }
+
+                carpeta = carpeta.Parent;
+            }
+
+            return Path.Combine(AppContext.BaseDirectory, "log");
         }
 
         private static void Escribir(string nivel, string mensaje)

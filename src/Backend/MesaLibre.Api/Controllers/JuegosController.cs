@@ -2,7 +2,9 @@
 using MesaLibre.Api.Mapping;
 using MesaLibre.Data.Interfaces;
 using MesaLibre.Domain.Common;
+using MesaLibre.Domain.Entidades;
 using MesaLibre.Domain.Filtros;
+using MesaLibre.Domain.Logging;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MesaLibre.Api.Controllers;
@@ -21,7 +23,8 @@ public class JuegosController(IJuegoRepository repositorio) : ControllerBase
     [HttpGet]
     public async Task<ActionResult<ResultadoPaginado<JuegoDto>>> Buscar([FromQuery] FiltroJuegos filtro)
     {
-        var resultado = await repositorio.BuscarAsync(filtro);
+        ResultadoPaginado<Juego> resultado = await repositorio.BuscarAsync(filtro);
+        Logger.Info($"Búsqueda de juegos: {resultado.Total} resultados, página {resultado.Pagina}.");
 
         return Ok(new ResultadoPaginado<JuegoDto>
         {
@@ -35,15 +38,23 @@ public class JuegosController(IJuegoRepository repositorio) : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<JuegoDto>> ObtenerPorId(int id)
     {
-        var juego = await repositorio.ObtenerPorIdAsync(id);
-        return juego is null ? NotFound() : Ok(juego.ADto());
+        Juego? juego = await repositorio.ObtenerPorIdAsync(id);
+        if (juego is null)
+        {
+            Logger.Aviso($"Juego no encontrado: {id}.");
+            return NotFound();
+        }
+
+        Logger.Info($"Juego consultado: {id}.");
+        return Ok(juego.ADto());
     }
 
     [HttpPost]
     public async Task<ActionResult<JuegoDto>> Crear(JuegoGuardarDto dto)
     {
-        var id = await repositorio.CrearAsync(dto.AEntidad());
-        var creado = await repositorio.ObtenerPorIdAsync(id);
+        int id = await repositorio.CrearAsync(dto.AEntidad());
+        Juego? creado = await repositorio.ObtenerPorIdAsync(id);
+        Logger.Info($"Juego creado: {id}.");
 
         // 201 Created + cabecera Location: api/juegos/{id}
         return CreatedAtAction(nameof(ObtenerPorId), new { id }, creado!.ADto());
@@ -52,23 +63,47 @@ public class JuegosController(IJuegoRepository repositorio) : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Actualizar(int id, JuegoGuardarDto dto)
     {
-        var existente = await repositorio.ObtenerPorIdAsync(id);
-        if (existente is null) return NotFound();
+        Juego? existente = await repositorio.ObtenerPorIdAsync(id);
+        if (existente is null)
+        {
+            Logger.Aviso($"No se puede actualizar. Juego no encontrado: {id}.");
+            return NotFound();
+        }
 
         await repositorio.ActualizarAsync(dto.Aplicar(existente));
+        Logger.Info($"Juego actualizado: {id}.");
         return NoContent();
     }
 
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Eliminar(int id) =>
-        await repositorio.EliminarAsync(id) ? NoContent() : NotFound();
+    public async Task<IActionResult> Eliminar(int id)
+    {
+        bool eliminado = await repositorio.EliminarAsync(id);
+
+        if (!eliminado)
+        {
+            Logger.Aviso($"No se puede eliminar. Juego no encontrado: {id}.");
+            return NotFound();
+        }
+
+        Logger.Info($"Juego eliminado: {id}.");
+        return NoContent();
+    }
 
     /// <summary>Para rellenar desplegables de filtro en los clientes.</summary>
     [HttpGet("categorias")]
-    public async Task<ActionResult<IEnumerable<string>>> Categorias() =>
-        Ok((await repositorio.ObtenerCategoriasAsync()).Select(c => c.Nombre));
+    public async Task<ActionResult<IEnumerable<string>>> Categorias()
+    {
+        List<string> categorias = (await repositorio.ObtenerCategoriasAsync()).Select(c => c.Nombre).ToList();
+        Logger.Info($"Categorías consultadas: {categorias.Count}.");
+        return Ok(categorias);
+    }
 
     [HttpGet("mecanicas")]
-    public async Task<ActionResult<IEnumerable<string>>> Mecanicas() =>
-        Ok((await repositorio.ObtenerMecanicasAsync()).Select(m => m.Nombre));
+    public async Task<ActionResult<IEnumerable<string>>> Mecanicas()
+    {
+        List<string> mecanicas = (await repositorio.ObtenerMecanicasAsync()).Select(m => m.Nombre).ToList();
+        Logger.Info($"Mecánicas consultadas: {mecanicas.Count}.");
+        return Ok(mecanicas);
+    }
 }
