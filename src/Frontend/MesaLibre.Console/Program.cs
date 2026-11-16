@@ -8,6 +8,9 @@ using MesaLibre.Data.Import;
 using MesaLibre.Domain.Common;
 using MesaLibre.Domain.Entidades;
 using MesaLibre.Domain.Filtros;
+using MesaLibre.Console.menu;
+
+
 
 string rutaCsv = BuscarArchivo(Path.Combine("data", "boardgame-geek-dataset_organized.csv"));
 DataSetJuegoRepository repo = new DataSetJuegoRepository();
@@ -21,7 +24,7 @@ ResultadoPaginado<Juego> pagina = await repo.BuscarAsync(filtro);
 Console.WriteLine($"Para 5 jugadores en menos de 2 h: {pagina.Total} juegos. Los 5 mejor valorados:");
 foreach (Juego j in pagina.Elementos)
     Console.WriteLine($"  {j.Nombre} ({j.ValoracionMedia:0.00}) - {string.Join(", ", j.Categorias.Select(c => c.Nombre))}");
-
+await new MenuPrincipal().EjecutarAsync();
 // Sube carpeta a carpeta desde el ejecutable hasta encontrar el archivo
 static string BuscarArchivo(string rutaRelativa)
 {
@@ -37,4 +40,7 @@ static string BuscarArchivo(string rutaRelativa)
     }
 
     throw new FileNotFoundException($"No se encontró {rutaRelativa} en ninguna carpeta superior");
+
 }
+
+
