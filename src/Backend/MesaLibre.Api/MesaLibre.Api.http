@@ -1,7 +1,26 @@
 @api = https://localhost:7177
 
-### Volver a importar el CSV
+### Login (copia el "token" de la respuesta en la variable de abajo)
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{
+  "nombreUsuario": "admin",
+  "contrasena": "MesaLibre2026!"
+}
+
+@token = PEGA_AQUI_EL_TOKEN
+
+### ¿Quién soy?
+GET {{api}}/api/auth/yo
+Authorization: Bearer {{token}}
+
+### Sin token → 401
+GET {{api}}/api/juegos
+
+### Volver a importar el CSV (solo Admin)
 POST {{api}}/api/importacion
+Authorization: Bearer {{token}}
 
 ### Primera página por ranking
 GET {{api}}/api/juegos

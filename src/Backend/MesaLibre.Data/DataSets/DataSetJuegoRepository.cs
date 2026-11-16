@@ -26,7 +26,7 @@ namespace MesaLibre.Data.DataSets
         private readonly MesaLibreDataSet _dsMesaLibre = new();
         private readonly object _bloqueo = new();
 
-        // -------------- Consultas ------------------------------------------
+        #region Consultas
         public Task<ResultadoPaginado<Juego>> BuscarAsync(FiltroJuegos filtro)
         {
             lock (_bloqueo)
@@ -135,8 +135,9 @@ namespace MesaLibre.Data.DataSets
                 return Task.FromResult(lista);
             }
         }
+        #endregion
 
-        // -------------- Escritura ------------------------------------------
+        #region Escritura
         public Task<int> CrearAsync(Juego juego)
         {
             Validar(juego);
@@ -241,8 +242,9 @@ namespace MesaLibre.Data.DataSets
                 return Task.CompletedTask;
             }
         }
+        #endregion
 
-        // -------------- Ayudantes ------------------------------------------
+        #region Ayudantes
         private static void Validar(Juego juego)
         {
             if (string.IsNullOrWhiteSpace(juego.Nombre))
@@ -389,5 +391,6 @@ namespace MesaLibre.Data.DataSets
 
         private static ResultadoPaginado<Juego> Vacio(int pagina, int tamano) =>
             new() { Elementos = new List<Juego>(), Total = 0, Pagina = pagina, TamanoPagina = tamano };
+        #endregion
     }
 }

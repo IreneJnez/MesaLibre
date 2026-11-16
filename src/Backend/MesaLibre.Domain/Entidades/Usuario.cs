@@ -20,6 +20,9 @@ namespace MesaLibre.Domain.Entidades
         /// <summary>Contraseña hasheada. Nunca se guarda en texto plano.</summary>
         public string PasswordHash { get; set; } = string.Empty;
 
+        /// <summary>Roles.Admin o Roles.Usuario. Viaja dentro del token en el claim "role".</summary>
+        public string Rol { get; set; } = Seguridad.Roles.Usuario;
+
         public DateTime FechaAlta { get; set; } = DateTime.UtcNow;
 
         /// <summary>Su colección: juegos que tiene o quiere.</summary>
