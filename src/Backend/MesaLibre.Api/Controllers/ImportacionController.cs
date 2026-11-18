@@ -6,11 +6,14 @@
 using MesaLibre.Api.Helpers;
 using MesaLibre.Data.Import;
 using MesaLibre.Data.Interfaces;
+using MesaLibre.Domain.Seguridad;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MesaLibre.Api.Controllers
 {
     [ApiController]
+    [Authorize(Roles = Roles.Admin)]
     [Route("api/importacion")]
     public class ImportacionController(CsvJuegoImporter importador, IJuegoRepository repositorio, 
         IConfiguration configuracion, IWebHostEnvironment entorno) : ControllerBase
