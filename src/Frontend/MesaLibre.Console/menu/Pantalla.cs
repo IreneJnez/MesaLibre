@@ -62,7 +62,7 @@ namespace MesaLibre.Console.menu
         {
             System.Console.WriteLine();
             System.Console.Write("Pulsa Enter para continuar...");
-            System.Console.ReadLine();
+            LeerLinea();
         }
 
         /// <summary>Recorta un texto largo para que quepa en una columna.</summary>
@@ -89,7 +89,23 @@ namespace MesaLibre.Console.menu
         public static string Leer(string pregunta)
         {
             System.Console.Write($"{pregunta}: ");
-            return System.Console.ReadLine()?.Trim() ?? string.Empty;
+            return LeerLinea().Trim();
+        }
+
+        /// <summary>
+        /// ReadLine devuelve null cuando la entrada se cierra (Ctrl+Z, o entrada redirigida que se acaba).
+        /// Sin esto, los menús se quedarían en un bucle infinito leyendo líneas vacías.
+        /// </summary>
+        private static string LeerLinea()
+        {
+            string? linea = System.Console.ReadLine();
+            if (linea is null)
+            {
+                System.Console.WriteLine();
+                System.Console.WriteLine("Entrada cerrada. ¡Hasta pronto!");
+                Environment.Exit(0);
+            }
+            return linea;
         }
 
         /// <summary>Texto obligatorio. Si hay valor actual, Enter lo conserva.</summary>
@@ -173,6 +189,42 @@ namespace MesaLibre.Console.menu
             return texto.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                         .Distinct(StringComparer.OrdinalIgnoreCase)
                         .ToList();
+        }
+
+        /// <summary>Lee una contraseña mostrando * en vez de los caracteres.</summary>
+        public static string LeerContrasena(string pregunta)
+        {
+            System.Console.Write($"{pregunta}: ");
+
+            // Si la entrada está redirigida (no es un teclado), ReadKey no funciona
+            if (System.Console.IsInputRedirected)
+                return LeerLinea();
+
+            StringBuilder contrasena = new();
+            while (true)
+            {
+                ConsoleKeyInfo tecla = System.Console.ReadKey(intercept: true);
+
+                if (tecla.Key == ConsoleKey.Enter)
+                {
+                    System.Console.WriteLine();
+                    return contrasena.ToString();
+                }
+
+                if (tecla.Key == ConsoleKey.Backspace)
+                {
+                    if (contrasena.Length > 0)
+                    {
+                        contrasena.Length--;
+                        System.Console.Write("\b \b");
+                    }
+                }
+                else if (!char.IsControl(tecla.KeyChar))
+                {
+                    contrasena.Append(tecla.KeyChar);
+                    System.Console.Write('*');
+                }
+            }
         }
 
         public static bool Confirmar(string pregunta)
