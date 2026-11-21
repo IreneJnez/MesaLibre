@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/Frontend/">
     <Project Path="src/Frontend/MesaLibre.Console/MesaLibre.Console.csproj" />
+    <Project Path="src/Frontend/MesaLibre.WPF/MesaLibre.WPF.csproj" />
   </Folder>
 </Solution>
