@@ -16,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\MesaLibre.Data\MesaLibre.Data.csproj" />
     <ProjectReference Include="..\MesaLibre.Domain\MesaLibre.Domain.csproj" />
+    <ProjectReference Include="..\MesaLibre.Data.EF\MesaLibre.Data.EF.csproj" />
   </ItemGroup>
 
 </Project>

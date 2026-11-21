@@ -7,7 +7,9 @@ using System.Text.Json.Serialization;
 using MesaLibre.Api.Helpers;
 using MesaLibre.Api.Middleware;
 using MesaLibre.Api.Seguridad;
+using MesaLibre.Data.Configuracion;
 using MesaLibre.Data.DataSets;
+using MesaLibre.Data.EF;
 using MesaLibre.Data.Import;
 using MesaLibre.Data.Interfaces;
 using MesaLibre.Domain.Entidades;
@@ -29,9 +31,39 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ManejadorErrores>();
 
-builder.Services.AddSingleton<IJuegoRepository, DataSetJuegoRepository>();
-builder.Services.AddSingleton<IUsuarioRepository, DataSetUsuarioRepository>();
 builder.Services.AddSingleton<CsvJuegoImporter>();
+
+#region Persistencia
+// Patrón Options: "Persistencia" de appsettings.json → PersistenciaOpciones.
+// Se lee aquí (Get) para decidir qué registrar, y se publica (Configure) para inyectar IOptions<PersistenciaOpciones>.
+IConfigurationSection seccionPersistencia = builder.Configuration.GetSection(PersistenciaOpciones.Seccion);
+PersistenciaOpciones persistencia = seccionPersistencia.Get<PersistenciaOpciones>() ?? new PersistenciaOpciones();
+builder.Services.Configure<PersistenciaOpciones>(seccionPersistencia);
+
+// Único sitio de toda la aplicación que sabe qué persistencia hay.
+// Controladores, importación y login solo piden IJuegoRepository / IUsuarioRepository (Open/Closed).
+switch (persistencia.Modo)
+{
+    case ModoPersistencia.Memoria:
+        builder.Services.AddPersistenciaMemoria();
+        break;
+
+    case ModoPersistencia.MySql:
+        string cadena = builder.Configuration.GetConnectionString("MySql")
+            ?? throw new InvalidOperationException("Falta ConnectionStrings:MySql en appsettings.json");
+        builder.Services.AddPersistenciaMySql(cadena);
+        break;
+
+    case ModoPersistencia.Sqlite:
+        string cadenaSqlite = builder.Configuration.GetConnectionString("Sqlite")
+            ?? throw new InvalidOperationException("Falta ConnectionStrings:Sqlite en appsettings.json");
+        builder.Services.AddPersistenciaSqlite(cadenaSqlite, builder.Environment.ContentRootPath);
+        break;
+
+    default:
+        throw new InvalidOperationException($"Modo de persistencia no soportado: {persistencia.Modo}");
+}
+#endregion
 
 #region JWT
 JwtOpciones jwt = builder.Configuration.GetSection(JwtOpciones.Seccion).Get<JwtOpciones>()
@@ -83,27 +115,42 @@ app.UseAuthorization();    // 2º qué puedes hacer
 app.MapControllers();
 
 #region Datos iniciales
-if (app.Configuration.GetValue<bool>("Importacion:ImportarAlArrancar"))
+// Con EF los repositorios son Scoped (uno por petición). Fuera de una petición hay que crear un ámbito a mano.
+await using (AsyncServiceScope ambito = app.Services.CreateAsyncScope())
 {
-    string rutaCsv = RutaArchivos.Buscar(app.Environment.ContentRootPath, app.Configuration["Importacion:RutaCsv"]!);
-    CsvJuegoImporter importador = app.Services.GetRequiredService<CsvJuegoImporter>();
-    IJuegoRepository repositorio = app.Services.GetRequiredService<IJuegoRepository>();
+    IServiceProvider sp = ambito.ServiceProvider;
 
-    await repositorio.ImportarAsync(importador.Importar(rutaCsv));
+    // MySQL / SQLite: aplica migraciones pendientes. Memoria: no hace nada.
+    if (persistencia.Modo == ModoPersistencia.Memoria || persistencia.AplicarMigracionesAlArrancar)
+        await sp.GetRequiredService<IInicializadorPersistencia>().InicializarAsync();
+
+    // Solo si está vacía: en memoria lo está siempre al arrancar; en MySQL/SQLite solo la primera vez
+    IJuegoRepository repositorio = sp.GetRequiredService<IJuegoRepository>();
+    if (app.Configuration.GetValue<bool>("Importacion:ImportarAlArrancar") && await repositorio.ContarAsync() == 0)
+    {
+        string rutaCsv = RutaArchivos.Buscar(app.Environment.ContentRootPath, app.Configuration["Importacion:RutaCsv"]!);
+        CsvJuegoImporter importador = sp.GetRequiredService<CsvJuegoImporter>();
+
+        await repositorio.ImportarAsync(importador.Importar(rutaCsv));
+    }
+
+    // El admin se crea si no existe (en memoria, en cada arranque; en MySQL/SQLite, solo la primera vez)
+    IUsuarioRepository usuarios = sp.GetRequiredService<IUsuarioRepository>();
+    string nombreAdmin = app.Configuration["UsuarioInicial:NombreUsuario"]!;
+
+    if (!await usuarios.ExisteAsync(nombreAdmin))
+    {
+        IPasswordHasher<Usuario> hasher = sp.GetRequiredService<IPasswordHasher<Usuario>>();
+        Usuario admin = new()
+        {
+            NombreUsuario = nombreAdmin,
+            Rol = Roles.Admin
+        };
+        admin.PasswordHash = hasher.HashPassword(admin, app.Configuration["UsuarioInicial:Contrasena"]!);
+        await usuarios.CrearAsync(admin);
+    }
 }
-
-// Los usuarios están en memoria: se crea el admin en cada arranque
-IUsuarioRepository usuarios = app.Services.GetRequiredService<IUsuarioRepository>();
-IPasswordHasher<Usuario> hasher = app.Services.GetRequiredService<IPasswordHasher<Usuario>>();
-
-Usuario admin = new()
-{
-    NombreUsuario = app.Configuration["UsuarioInicial:NombreUsuario"]!,
-    Rol = Roles.Admin
-};
-admin.PasswordHash = hasher.HashPassword(admin, app.Configuration["UsuarioInicial:Contrasena"]!);
-await usuarios.CrearAsync(admin);
 #endregion
 
-Logger.Info("MesaLibre.Api arrancada");
+Logger.Info($"MesaLibre.Api arrancada (persistencia: {persistencia.Modo})");
 app.Run();

@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/Backend/">
+    <Project Path="src/Backend/MesaLibre.Data.EF/MesaLibre.Data.EF.csproj" Id="b4059fdc-8484-4a58-9485-a5c9c9ff9e04" />
     <Project Path="src/Backend/MesaLibre.Api/MesaLibre.Api.csproj" />
     <Project Path="src/Backend/MesaLibre.Data/MesaLibre.Data.csproj" />
     <Project Path="src/Backend/MesaLibre.Domain/MesaLibre.Domain.csproj" />
