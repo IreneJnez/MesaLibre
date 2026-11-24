@@ -1,0 +1,159 @@
+<UserControl x:Class="MesaLibre.WPF.Vistas.DetailView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:MesaLibre.WPF.Controles">
+    <UserControl.Resources>
+        <!-- Estilos comunes del formulario -->
+        <Style x:Key="Etiqueta" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,4,10,4" />
+        </Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Margin" Value="0,4" />
+            <Setter Property="Padding" Value="3" />
+        </Style>
+        <!-- Mensaje de error debajo de cada campo (oculto hasta que haya error) -->
+        <Style x:Key="Error" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Visibility" Value="Collapsed" />
+        </Style>
+        <Style TargetType="GroupBox" BasedOn="{StaticResource {x:Type GroupBox}}">
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Vista Detail: formulario para crear un juego nuevo o editar uno existente -->
+    <DockPanel Margin="10">
+        <!-- Botones + resumen de errores -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="btnGuardar" Content="Guardar" IsDefault="True" Click="Guardar_Click" Style="{StaticResource BotonAccion}" />
+                <Button Content="Cancelar" Click="Cancelar_Click" Style="{StaticResource BotonPrincipal}" />
+            </StackPanel>
+            <TextBlock x:Name="tbMensaje" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </DockPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="spFormulario">
+
+                <!-- Solo al editar: datos de BoardGameGeek que no se pueden cambiar -->
+                <Border x:Name="bdInfoBgg" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6"
+                        Padding="8" Margin="0,0,0,10" Visibility="Collapsed">
+                    <DockPanel>
+                        <Image x:Name="imgPortada" DockPanel.Dock="Right" Width="70" Height="70" Stretch="Uniform" Margin="8,0,0,0" />
+                        <TextBlock x:Name="tbInfoBgg" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
+
+                <GroupBox Header="Datos generales">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Nombre *" Style="{StaticResource Etiqueta}" />
+                        <TextBox x:Name="tbNombre" Grid.Column="1" MaxLength="200" />
+                        <TextBlock x:Name="errNombre" Grid.Row="1" Grid.Column="1" Style="{StaticResource Error}" />
+
+                        <TextBlock Grid.Row="2" Text="Descripción" Style="{StaticResource Etiqueta}" VerticalAlignment="Top" />
+                        <TextBox x:Name="tbDescripcion" Grid.Row="2" Grid.Column="1" MaxLength="2000" Height="70"
+                                 TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" />
+                        <TextBlock x:Name="errDescripcion" Grid.Row="3" Grid.Column="1" Style="{StaticResource Error}" />
+
+                        <TextBlock Grid.Row="4" Text="Año" Style="{StaticResource Etiqueta}" />
+                        <TextBox x:Name="tbAnio" Grid.Row="4" Grid.Column="1" Width="80" HorizontalAlignment="Left"
+                                 ToolTip="Opcional. Entre 1 y 2100." />
+                        <TextBlock x:Name="errAnio" Grid.Row="5" Grid.Column="1" Style="{StaticResource Error}" />
+
+                        <TextBlock Grid.Row="6" Text="URL imagen" Style="{StaticResource Etiqueta}" />
+                        <TextBox x:Name="tbImagenUrl" Grid.Row="6" Grid.Column="1" ToolTip="Opcional. http://... o https://..." />
+                        <TextBlock x:Name="errImagenUrl" Grid.Row="7" Grid.Column="1" Style="{StaticResource Error}" />
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="Partida">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Jugadores *" Style="{StaticResource Etiqueta}" />
+                        <TextBox x:Name="tbMinJugadores" Grid.Column="1" Width="60" ToolTip="Mínimo (1-100)" />
+                        <TextBlock Grid.Column="2" Text="a" Margin="8,0" VerticalAlignment="Center" />
+                        <TextBox x:Name="tbMaxJugadores" Grid.Column="3" Width="60" ToolTip="Máximo (1-100)" />
+                        <TextBlock x:Name="errJugadores" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Style="{StaticResource Error}" />
+
+                        <TextBlock Grid.Row="2" Text="Duración (min) *" Style="{StaticResource Etiqueta}" />
+                        <TextBox x:Name="tbMinDuracion" Grid.Row="2" Grid.Column="1" Width="60" ToolTip="Mínima (0-10000)" />
+                        <TextBlock Grid.Row="2" Grid.Column="2" Text="a" Margin="8,0" VerticalAlignment="Center" />
+                        <TextBox x:Name="tbMaxDuracion" Grid.Row="2" Grid.Column="3" Width="60" ToolTip="Máxima (0-10000)" />
+                        <TextBlock x:Name="errDuracion" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="4" Style="{StaticResource Error}" />
+
+                        <TextBlock Grid.Row="4" Text="Edad mínima *" Style="{StaticResource Etiqueta}" />
+                        <TextBox x:Name="tbEdad" Grid.Row="4" Grid.Column="1" Width="60" ToolTip="0-99" />
+                        <TextBlock x:Name="errEdad" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="4" Style="{StaticResource Error}" />
+
+                        <TextBlock Grid.Row="6" Text="Complejidad *" Style="{StaticResource Etiqueta}" />
+                        <TextBox x:Name="tbComplejidad" Grid.Row="6" Grid.Column="1" Width="60" ToolTip="De 0 a 5 (admite decimales: 2,5)" />
+                        <TextBlock Grid.Row="6" Grid.Column="2" Grid.ColumnSpan="3" Text="de 0 a 5" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="8,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="errComplejidad" Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="4" Style="{StaticResource Error}" />
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="Clasificación">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Categorías" Margin="0,4" />
+                        <ctl:ListaSeleccion x:Name="lsCategorias" Grid.Row="1" />
+
+                        <TextBlock Grid.Column="2" Text="Mecánicas" Margin="0,4" />
+                        <ctl:ListaSeleccion x:Name="lsMecanicas" Grid.Row="1" Grid.Column="2" />
+
+                        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="Diseñadores (separados por comas)" Margin="0,10,0,0" />
+                        <TextBox x:Name="tbDisenadores" Grid.Row="3" Grid.ColumnSpan="3" ToolTip="Ej.: Uwe Rosenberg, Reiner Knizia" />
+                    </Grid>
+                </GroupBox>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

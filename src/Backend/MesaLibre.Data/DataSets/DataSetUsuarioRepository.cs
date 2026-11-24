@@ -11,8 +11,8 @@ namespace MesaLibre.Data.DataSets;
 
 /// <summary>
 /// Usuarios en memoria con una DataTable (modo desconectado).
-/// Igual que los juegos, se pierden al parar la API: el admin se vuelve a crear
-/// al arrancar desde appsettings.json. Se registra como Singleton.
+/// Igual que los juegos, se pierden al parar la API: los usuarios iniciales se vuelven
+/// a crear al arrancar desde appsettings.json. Se registra como Singleton.
 /// </summary>
 public class DataSetUsuarioRepository : IUsuarioRepository
 {
@@ -90,6 +90,20 @@ public class DataSetUsuarioRepository : IUsuarioRepository
 
             _usuarios.AcceptChanges();
             return Task.FromResult(AUsuario(fila));
+        }
+    }
+
+    public Task ActualizarAsync(Usuario usuario)
+    {
+        lock (_bloqueo)
+        {
+            DataRow fila = _usuarios.Rows.Find(usuario.Id)
+                ?? throw new KeyNotFoundException($"No existe el usuario con Id {usuario.Id}.");
+
+            fila["PasswordHash"] = usuario.PasswordHash;
+            fila["Rol"] = usuario.Rol;
+            _usuarios.AcceptChanges();
+            return Task.CompletedTask;
         }
     }
 

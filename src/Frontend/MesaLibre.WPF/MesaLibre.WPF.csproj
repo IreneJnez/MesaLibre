@@ -8,4 +8,10 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- Solo el cliente HTTP: el WPF habla con la API por HTTP, no conoce el backend.
+         MesaLibre.Domain (FiltroJuegos, ResultadoPaginado) llega a través de MesaLibre.Cliente. -->
+    <ProjectReference Include="..\MesaLibre.Cliente\MesaLibre.Cliente.csproj" />
+  </ItemGroup>
+
 </Project>

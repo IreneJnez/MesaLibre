@@ -1,0 +1,49 @@
+<UserControl x:Class="MesaLibre.WPF.Vistas.MasterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Vista Master: listado de juegos + eliminar. Nuevo/Editar abren la vista Detail. -->
+    <DockPanel Margin="6">
+        <ToolBar DockPanel.Dock="Top">
+            <Button Content="Nuevo" Click="Nuevo_Click" />
+            <Button Content="Editar" Click="Editar_Click" />
+            <Button Content="Eliminar" Click="Eliminar_Click" />
+            <Separator />
+            <!-- Búsqueda y orden: los aplica la API (FiltroJuegos) -->
+            <TextBlock Text="Buscar:" VerticalAlignment="Center" Margin="4,0" />
+            <!-- Style explícito: dentro de un ToolBar la caja de texto se ve sin fondo ni borde -->
+            <TextBox x:Name="tbBuscar" Width="180" KeyDown="Buscar_KeyDown" VerticalAlignment="Center"
+                     Style="{StaticResource {x:Type TextBox}}"
+                     ToolTip="Nombre o descripción. Enter para buscar." />
+            <TextBlock Text="Orden:" VerticalAlignment="Center" Margin="8,0,4,0" />
+            <ComboBox x:Name="cbOrden" Width="180" SelectionChanged="Orden_SelectionChanged" />
+            <Separator />
+            <Button Content="Refrescar" Click="Refrescar_Click" />
+        </ToolBar>
+
+        <!-- Paginación: la API devuelve como máximo 100 juegos por petición -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="2,4,2,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="btnAnterior" Content="◀" Width="40" Click="Anterior_Click" ToolTip="Página anterior" />
+                <TextBlock x:Name="tbPagina" VerticalAlignment="Center" Margin="8,0" MinWidth="110" TextAlignment="Center" />
+                <Button x:Name="btnSiguiente" Content="▶" Width="40" Click="Siguiente_Click" ToolTip="Página siguiente" />
+            </StackPanel>
+            <TextBlock x:Name="tbEstado" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        </DockPanel>
+
+        <DataGrid x:Name="Tabla" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                  CanUserSortColumns="False" MouseDoubleClick="Editar_Click"
+                  CellStyle="{StaticResource CeldaTabla}" HeadersVisibility="Column"
+                  AlternatingRowBackground="{DynamicResource SubtleFillColorSecondaryBrush}" GridLinesVisibility="Horizontal">
+            <DataGrid.Columns>
+                <!-- SizeToHeader: cada columna mide al menos lo que su cabecera; Nombre ocupa el resto (*) -->
+                <DataGridTextColumn Header="Ranking" Binding="{Binding RankingGeneral}" Width="SizeToHeader" />
+                <DataGridTextColumn Header="Nombre" Binding="{Binding Nombre}" Width="*" MinWidth="160" />
+                <DataGridTextColumn Header="Año" Binding="{Binding AnioPublicacion}" Width="SizeToHeader" MinWidth="60" />
+                <DataGridTextColumn Header="Jugadores" Binding="{Binding Jugadores}" Width="SizeToHeader" />
+                <DataGridTextColumn Header="Duración (min)" Binding="{Binding Duracion}" Width="SizeToHeader" />
+                <DataGridTextColumn Header="Complejidad" Binding="{Binding Complejidad, StringFormat=N2}" Width="SizeToHeader" />
+                <DataGridTextColumn Header="Valoración" Binding="{Binding ValoracionMedia, StringFormat=N2}" Width="SizeToHeader" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

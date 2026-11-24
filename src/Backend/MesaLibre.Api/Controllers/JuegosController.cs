@@ -50,7 +50,7 @@ public class JuegosController(IJuegoRepository repositorio) : ControllerBase
         if (juego is null)
         {
             Logger.Aviso($"Juego no encontrado: {id}.");
-            return NotFound();
+            return Problem(detail: $"No existe ningún juego con Id {id}.", statusCode: StatusCodes.Status404NotFound);
         }
 
         Logger.Info($"Juego consultado: {id}.");
@@ -75,7 +75,7 @@ public class JuegosController(IJuegoRepository repositorio) : ControllerBase
         if (existente is null)
         {
             Logger.Aviso($"No se puede actualizar. Juego no encontrado: {id}.");
-            return NotFound();
+            return Problem(detail: $"No existe ningún juego con Id {id}.", statusCode: StatusCodes.Status404NotFound);
         }
 
         await repositorio.ActualizarAsync(dto.Aplicar(existente));
@@ -91,7 +91,7 @@ public class JuegosController(IJuegoRepository repositorio) : ControllerBase
         if (!eliminado)
         {
             Logger.Aviso($"No se puede eliminar. Juego no encontrado: {id}.");
-            return NotFound();
+            return Problem(detail: $"No existe ningún juego con Id {id}.", statusCode: StatusCodes.Status404NotFound);
         }
 
         Logger.Info($"Juego eliminado: {id}.");

@@ -19,4 +19,7 @@ public interface IUsuarioRepository
     Task<bool> ExisteAsync(string nombreUsuario);
 
     Task<Usuario> CrearAsync(Usuario usuario);
+
+    /// <summary>Guarda la contraseña (hash) y el rol de un usuario que ya existe (se busca por Id).</summary>
+    Task ActualizarAsync(Usuario usuario);
 }

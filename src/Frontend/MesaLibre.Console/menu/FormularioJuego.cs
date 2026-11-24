@@ -3,7 +3,7 @@
 // Autora: Irene Jiménez Rubio - 2026
 // ------------------------------------------------------------
 
-using MesaLibre.Console.Api;
+using MesaLibre.Cliente.Api.Modelos;
 
 namespace MesaLibre.Console.menu
 {

@@ -1,0 +1,51 @@
+<UserControl x:Class="MesaLibre.WPF.Mdi.MdiChild"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MinWidth="220" MinHeight="32">
+    <UserControl.Resources>
+        <!-- Botones de la barra de título: sin fondo ni borde, el color del texto lo pone MarcarActiva -->
+        <Style x:Key="BotonTitulo" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{Binding Foreground, ElementName=TextoTitulo}" />
+        </Style>
+    </UserControl.Resources>
+
+    <!-- Ventana hija MDI: barra de título + contenido + tirador de redimensionado.
+         Los colores salen del tema Fluent (DynamicResource) y los cambia MarcarActiva. -->
+    <Border x:Name="Marco" BorderThickness="1" CornerRadius="6"
+            Background="{DynamicResource FondoVentana}"
+            BorderBrush="{DynamicResource BordeSuave}">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="16" ShadowDepth="3" Opacity="0.15" Color="#FF1E3A8A" />
+        </Border.Effect>
+        <DockPanel>
+            <!-- Barra de título: arrastrar para mover, doble clic para maximizar -->
+            <Border x:Name="BarraTitulo" DockPanel.Dock="Top" Height="30" CornerRadius="5,5,0,0"
+                    MouseLeftButtonDown="BarraTitulo_MouseLeftButtonDown"
+                    MouseMove="BarraTitulo_MouseMove"
+                    MouseLeftButtonUp="BarraTitulo_MouseLeftButtonUp">
+                <DockPanel LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="–" Click="Minimizar_Click" ToolTip="Minimizar" Style="{StaticResource BotonTitulo}" />
+                        <Button Content="□" Click="Maximizar_Click" ToolTip="Maximizar / Restaurar" Style="{StaticResource BotonTitulo}" />
+                        <Button Content="✕" Click="Cerrar_Click" ToolTip="Cerrar" Style="{StaticResource BotonTitulo}" />
+                    </StackPanel>
+                    <TextBlock x:Name="TextoTitulo" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </Border>
+
+            <Grid>
+                <ContentPresenter x:Name="Contenido" />
+                <!-- Esquina inferior derecha para redimensionar -->
+                <Thumb x:Name="Redimensionar" Width="12" Height="12" Cursor="SizeNWSE" HorizontalAlignment="Right" VerticalAlignment="Bottom" Opacity="0.4" DragDelta="Redimensionar_DragDelta" />
+            </Grid>
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -1,12 +1,56 @@
 ﻿<Window x:Class="MesaLibre.WPF.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:MesaLibre.WPF"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        xmlns:mdi="clr-namespace:MesaLibre.WPF.Mdi"
+        Title="MesaLibre" Height="720" Width="1200"
+        WindowStartupLocation="CenterScreen" WindowState="Maximized"
+        Background="{DynamicResource FondoVentana}">
 
-    </Grid>
+    <!-- Ventana padre MDI: menú arriba, área MDI en el centro, barra de estado abajo -->
+    <DockPanel>
+        <!-- Línea fina bajo el menú para separarlo del área de trabajo -->
+        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource BordeSuave}" BorderThickness="0,0,0,1">
+        <Menu Padding="6,2" Background="{DynamicResource FondoVentana}">
+            <MenuItem Header="_Archivo">
+                <MenuItem Header="_Cerrar sesión" Click="CerrarSesion_Click" />
+                <Separator />
+                <MenuItem Header="_Salir" Click="Salir_Click" InputGestureText="Alt+F4" />
+            </MenuItem>
+            <MenuItem Header="_Juegos">
+                <MenuItem Header="_Listado (Master)" Click="AbrirMaster_Click" InputGestureText="Ctrl+L" />
+                <MenuItem Header="_Nuevo juego (Detail)" Click="NuevoJuego_Click" InputGestureText="Ctrl+N" />
+            </MenuItem>
+            <MenuItem Header="_Herramientas">
+                <MenuItem x:Name="MenuConfiguracion" Header="_Configuración / Importar datos" Click="AbrirConfiguracion_Click" />
+                <MenuItem Header="_Asistente MCP" Click="AbrirMcp_Click" InputGestureText="Ctrl+M" />
+            </MenuItem>
+            <!-- Menú típico de una aplicación MDI -->
+            <MenuItem x:Name="MenuVentana" Header="_Ventana" SubmenuOpened="MenuVentana_SubmenuOpened">
+                <MenuItem Header="Mosaico _vertical" Click="MosaicoVertical_Click" />
+                <Separator />
+                <MenuItem Header="Cerrar _todas" Click="CerrarTodas_Click" />
+                <Separator x:Name="SeparadorVentanas" />
+                <!-- Aquí se añaden en tiempo de ejecución las ventanas abiertas -->
+            </MenuItem>
+        </Menu>
+        </Border>
+
+        <StatusBar DockPanel.Dock="Bottom" Background="{DynamicResource FondoBarraEstado}"
+                   BorderBrush="{DynamicResource BordeSuave}" BorderThickness="0,1,0,0" Padding="6,0"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+            <StatusBarItem>
+                <TextBlock x:Name="TextoUsuario" />
+            </StatusBarItem>
+            <Separator />
+            <StatusBarItem>
+                <TextBlock x:Name="TextoApi" />
+            </StatusBarItem>
+            <Separator />
+            <StatusBarItem>
+                <TextBlock x:Name="TextoVentanaActiva" />
+            </StatusBarItem>
+        </StatusBar>
+
+        <mdi:MdiContainer x:Name="AreaMdi" />
+    </DockPanel>
 </Window>

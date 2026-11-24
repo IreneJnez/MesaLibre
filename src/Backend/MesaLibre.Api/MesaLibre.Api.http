@@ -6,7 +6,7 @@ Content-Type: application/json
 
 {
   "nombreUsuario": "admin",
-  "contrasena": "MesaLibre2026!"
+  "contrasena": "admin"
 }
 
 @token = PEGA_AQUI_EL_TOKEN

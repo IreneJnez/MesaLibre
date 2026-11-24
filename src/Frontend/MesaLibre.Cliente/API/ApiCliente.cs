@@ -3,16 +3,18 @@
 // Autora: Irene Jiménez Rubio - 2026
 // ------------------------------------------------------------
 
+using MesaLibre.Domain.Common;
+using MesaLibre.Domain.Filtros;
+using MesaLibre.Cliente.Api.Modelos;
+using MesaLibre.Domain.Logging;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using MesaLibre.Domain.Common;
-using MesaLibre.Domain.Filtros;
 
-namespace MesaLibre.Console.Api;
+namespace MesaLibre.Cliente.Api;
 
 /// <summary>
 /// Todas las llamadas HTTP a la API están aquí, para que el menú no sepa nada de URLs ni JSON.
@@ -22,6 +24,11 @@ namespace MesaLibre.Console.Api;
 ///   2. El token se guarda en memoria (es la "caché" del cliente) y se añade a la cabecera
 ///      Authorization: Bearer {token} de todas las peticiones siguientes.
 ///   3. Si caduca, la API responde 401 y hay que volver a iniciar sesión.
+///
+/// Errores: cualquier fallo (API parada, tiempo agotado, respuesta 4xx/5xx) se lanza como
+/// HttpRequestException con un mensaje en español listo para enseñar, y su StatusCode
+/// (401, 404...; null si ni siquiera se pudo conectar). Quien llama solo necesita:
+///   catch (HttpRequestException ex) { mostrar ex.Message }
 /// </summary>
 public class ApiCliente
 {
@@ -104,11 +111,16 @@ public class ApiCliente
     public Task<JuegoDto> CrearAsync(JuegoGuardarDto juego) =>
         EnviarAsync<JuegoDto>(HttpMethod.Post, "api/juegos", juego);
 
-    public Task ActualizarAsync(int id, JuegoGuardarDto juego) =>
-        EnviarAsync(HttpMethod.Put, $"api/juegos/{id}", juego);
+    // PUT y DELETE no devuelven datos: solo importa que no fallen (el using libera la respuesta)
+    public async Task ActualizarAsync(int id, JuegoGuardarDto juego)
+    {
+        using HttpResponseMessage _ = await EnviarCrudoAsync(HttpMethod.Put, $"api/juegos/{id}", juego);
+    }
 
-    public Task EliminarAsync(int id) =>
-        EnviarAsync(HttpMethod.Delete, $"api/juegos/{id}");
+    public async Task EliminarAsync(int id)
+    {
+        using HttpResponseMessage _ = await EnviarCrudoAsync(HttpMethod.Delete, $"api/juegos/{id}");
+    }
 
     public Task<List<string>> CategoriasAsync() =>
         EnviarAsync<List<string>>(HttpMethod.Get, "api/juegos/categorias");
@@ -119,8 +131,15 @@ public class ApiCliente
 
     #region Importación
     /// <summary>Solo Admin. Vuelve a cargar el CSV de Kaggle en la persistencia activa de la API.</summary>
-    public Task<ResultadoImportacionDto> ImportarAsync() =>
-        EnviarAsync<ResultadoImportacionDto>(HttpMethod.Post, "api/importacion");
+    /// <param name="destino">"Memoria", "MySql" o "Sqlite". Null = el origen activo de la API.
+    /// El destino pasa a ser el origen de los juegos (api/juegos).</param>
+    public Task<ResultadoImportacionDto> ImportarAsync(string? destino = null) =>
+        EnviarAsync<ResultadoImportacionDto>(HttpMethod.Post,
+            destino is null ? "api/importacion" : $"api/importacion?destino={Uri.EscapeDataString(destino)}");
+
+    /// <summary>Solo Admin. De dónde salen ahora los juegos y a qué destinos se puede importar.</summary>
+    public Task<EstadoImportacionDto> EstadoImportacionAsync() =>
+        EnviarAsync<EstadoImportacionDto>(HttpMethod.Get, "api/importacion/estado");
     #endregion
 
     #region Ayudantes HTTP
@@ -128,22 +147,15 @@ public class ApiCliente
     {
         using HttpResponseMessage respuesta = await EnviarCrudoAsync(metodo, ruta, cuerpo, necesitaToken);
         return (await respuesta.Content.ReadFromJsonAsync<T>(Json))
-               ?? throw new ApiException("La API devolvió una respuesta vacía.", respuesta.StatusCode);
+               ?? throw new HttpRequestException("La API devolvió una respuesta vacía.", null, respuesta.StatusCode);
     }
 
-    private async Task EnviarAsync(HttpMethod metodo, string ruta, object? cuerpo = null)
+    /// <summary>
+    /// Envía la petición y devuelve la respuesta si fue bien (2xx); si no, lanza HttpRequestException.
+    /// No se comprueba aquí si el token ha caducado: lo comprueba la API, que responde 401.
+    /// </summary>
+    private async Task<HttpResponseMessage> EnviarCrudoAsync(HttpMethod metodo, string ruta, object? cuerpo = null, bool necesitaToken = true)
     {
-        using HttpResponseMessage _ = await EnviarCrudoAsync(metodo, ruta, cuerpo, necesitaToken: true);
-    }
-
-    private async Task<HttpResponseMessage> EnviarCrudoAsync(HttpMethod metodo, string ruta, object? cuerpo, bool necesitaToken)
-    {
-        if (necesitaToken && !Autenticado)
-        {
-            CerrarSesion();
-            throw new ApiException("La sesión ha caducado. Vuelve a iniciar sesión.", HttpStatusCode.Unauthorized);
-        }
-
         using HttpRequestMessage peticion = new(metodo, ruta);
         if (cuerpo is not null)
             peticion.Content = JsonContent.Create(cuerpo, options: Json);
@@ -155,11 +167,15 @@ public class ApiCliente
         }
         catch (HttpRequestException ex)
         {
-            throw new ApiException($"No se puede conectar con la API en {UrlBase}. ¿Está arrancada? ({ex.Message})");
+            Logger.Error($"{metodo} {ruta}: no se puede conectar con la API en {UrlBase}", ex);
+            // Se cambia el mensaje técnico (en inglés) por uno legible; el original queda como InnerException
+            throw new HttpRequestException($"No se puede conectar con la API en {UrlBase}. ¿Está arrancada?", ex);
         }
-        catch (TaskCanceledException)
+        catch (TaskCanceledException ex)
         {
-            throw new ApiException("La API ha tardado demasiado en responder.");
+            Logger.Error($"{metodo} {ruta}: la API no ha respondido a tiempo ({_http.Timeout.TotalSeconds} s)");
+            // También como HttpRequestException, para que quien llama solo tenga que capturar un tipo
+            throw new HttpRequestException("La API ha tardado demasiado en responder.", ex);
         }
 
         if (respuesta.IsSuccessStatusCode)
@@ -169,55 +185,55 @@ public class ApiCliente
         HttpStatusCode estado = respuesta.StatusCode;
         respuesta.Dispose();
 
+        // 4xx = algo que el usuario puede corregir (aviso); 5xx = fallo de la API (error)
+        string linea = $"{metodo} {ruta} → {(int)estado} {estado}: {mensaje}";
+        if ((int)estado >= 500) Logger.Error(linea);
+        else Logger.Aviso(linea);
+
         if (estado == HttpStatusCode.Unauthorized && necesitaToken)
             CerrarSesion();
 
-        throw new ApiException(mensaje, estado);
+        throw new HttpRequestException(mensaje, null, estado);
     }
 
     /// <summary>
-    /// La API devuelve los errores de dos formas: { "mensaje": "..." } (login/registro)
-    /// o ProblemDetails { "title", "detail", "errors" } (validación y ManejadorErrores).
+    /// La API devuelve todos los errores como ProblemDetails:
+    ///   { "detail": "Usuario o contraseña incorrectos." }          → mensaje para el usuario
+    ///   { "errors": { "Nombre": ["El nombre es obligatorio"] } }   → validación automática de [ApiController]
+    /// Si no hay cuerpo (p. ej. un 401 porque el token ha caducado), el mensaje depende del código.
     /// </summary>
     private static async Task<string> LeerErrorAsync(HttpResponseMessage respuesta)
     {
-        string porDefecto = respuesta.StatusCode switch
+        try
         {
-            HttpStatusCode.Unauthorized => "No autorizado: inicia sesión de nuevo.",
+            ProblemaApi? problema = await respuesta.Content.ReadFromJsonAsync<ProblemaApi>(Json);
+
+            // Solo los mensajes: ya dicen de qué campo se trata ("El año debe estar entre 1 y 2100")
+            if (problema?.Errors is { Count: > 0 } errores)
+                return "Datos no válidos:\n  " + string.Join("\n  ", errores.Values.SelectMany(m => m));
+
+            if (!string.IsNullOrWhiteSpace(problema?.Detail))
+                return problema.Detail;
+        }
+        catch (Exception ex) when (ex is JsonException or NotSupportedException)
+        {
+            // Cuerpo vacío o que no es JSON
+        }
+
+        return respuesta.StatusCode switch
+        {
+            HttpStatusCode.Unauthorized => "La sesión ha caducado o no es válida. Vuelve a iniciar sesión.",
             HttpStatusCode.Forbidden => "No tienes permiso para esta operación (hace falta rol Admin).",
             HttpStatusCode.NotFound => "No encontrado.",
             _ => $"Error {(int)respuesta.StatusCode} ({respuesta.StatusCode})."
         };
+    }
 
-        try
-        {
-            using JsonDocument doc = JsonDocument.Parse(await respuesta.Content.ReadAsStringAsync());
-            JsonElement raiz = doc.RootElement;
-
-            if (raiz.TryGetProperty("mensaje", out JsonElement m))
-                return m.GetString() ?? porDefecto;
-
-            // Errores de validación: { "errors": { "Nombre": ["El nombre es obligatorio"] } }
-            if (raiz.TryGetProperty("errors", out JsonElement errores) && errores.ValueKind == JsonValueKind.Object)
-            {
-                IEnumerable<string> lista = errores.EnumerateObject()
-                    .SelectMany(e => e.Value.EnumerateArray().Select(v => $"{e.Name}: {v.GetString()}"));
-                return "Datos no válidos:\n  " + string.Join("\n  ", lista);
-            }
-
-            if (raiz.TryGetProperty("detail", out JsonElement d) && d.GetString() is { Length: > 0 } detalle)
-                return detalle;
-            // El "title" genérico de ASP.NET ("Not Found", "Unauthorized") viene en inglés: mejor el nuestro
-            if (respuesta.StatusCode is not (HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.NotFound) &&
-                raiz.TryGetProperty("title", out JsonElement t) && t.GetString() is { Length: > 0 } titulo)
-                return titulo;
-        }
-        catch (JsonException)
-        {
-            // Cuerpo vacío o no JSON (p. ej. 401/403/404 sin cuerpo)
-        }
-
-        return porDefecto;
+    /// <summary>Los dos campos de ProblemDetails que interesan al cliente.</summary>
+    private sealed class ProblemaApi
+    {
+        public string? Detail { get; set; }
+        public Dictionary<string, string[]>? Errors { get; set; }
     }
 
     /// <summary>FiltroJuegos → ?texto=...&amp;jugadores=4&amp;orden=Valoracion... (solo lo que tiene valor).</summary>

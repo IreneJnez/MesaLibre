@@ -63,6 +63,17 @@ switch (persistencia.Modo)
     default:
         throw new InvalidOperationException($"Modo de persistencia no soportado: {persistencia.Modo}");
 }
+
+// Los juegos en memoria están siempre disponibles (para "Importar a memoria" desde el WPF),
+// aunque la persistencia de appsettings.json sea MySQL o SQLite.
+builder.Services.AddJuegosEnMemoria();
+
+// Cada almacén de juegos está registrado con su clave (Memoria, MySql, Sqlite).
+// El IJuegoRepository que reciben los controladores es el del origen activo,
+// que cambia al importar en otro destino (ver OrigenJuegos e ImportacionController).
+builder.Services.AddSingleton(new OrigenJuegos(persistencia.Modo));
+builder.Services.AddScoped<IJuegoRepository>(sp =>
+    sp.GetRequiredKeyedService<IJuegoRepository>(sp.GetRequiredService<OrigenJuegos>().Activo));
 #endregion
 
 #region JWT
@@ -134,20 +145,40 @@ await using (AsyncServiceScope ambito = app.Services.CreateAsyncScope())
         await repositorio.ImportarAsync(importador.Importar(rutaCsv));
     }
 
-    // El admin se crea si no existe (en memoria, en cada arranque; en MySQL/SQLite, solo la primera vez)
+    // Usuarios de "UsuariosIniciales" (appsettings.json), en cada arranque:
+    //   - si no existe → se crea;
+    //   - si existe pero su contraseña o su rol no coinciden con appsettings.json → se actualizan.
+    // Así cambiar una contraseña en appsettings.json funciona también con MySQL/SQLite,
+    // donde los usuarios se quedan guardados entre arranques.
     IUsuarioRepository usuarios = sp.GetRequiredService<IUsuarioRepository>();
-    string nombreAdmin = app.Configuration["UsuarioInicial:NombreUsuario"]!;
+    IPasswordHasher<Usuario> hasher = sp.GetRequiredService<IPasswordHasher<Usuario>>();
 
-    if (!await usuarios.ExisteAsync(nombreAdmin))
+    foreach (IConfigurationSection datos in app.Configuration.GetSection("UsuariosIniciales").GetChildren())
     {
-        IPasswordHasher<Usuario> hasher = sp.GetRequiredService<IPasswordHasher<Usuario>>();
-        Usuario admin = new()
+        string nombre = datos["NombreUsuario"]
+            ?? throw new InvalidOperationException("Falta NombreUsuario en UsuariosIniciales (appsettings.json)");
+        string contrasena = datos["Contrasena"]
+            ?? throw new InvalidOperationException($"Falta la Contrasena de '{nombre}' en UsuariosIniciales");
+        string rol = datos["Rol"] ?? Roles.Usuario;
+        if (rol is not (Roles.Admin or Roles.Usuario))
+            throw new InvalidOperationException($"Rol no válido para '{nombre}': {rol} (usa {Roles.Admin} o {Roles.Usuario})");
+
+        Usuario? existente = await usuarios.ObtenerPorNombreAsync(nombre);
+        if (existente is null)
         {
-            NombreUsuario = nombreAdmin,
-            Rol = Roles.Admin
-        };
-        admin.PasswordHash = hasher.HashPassword(admin, app.Configuration["UsuarioInicial:Contrasena"]!);
-        await usuarios.CrearAsync(admin);
+            Usuario nuevo = new() { NombreUsuario = nombre, Rol = rol };
+            nuevo.PasswordHash = hasher.HashPassword(nuevo, contrasena);
+            await usuarios.CrearAsync(nuevo);
+            Logger.Info($"Usuario inicial creado: {nombre} ({rol}).");
+        }
+        else if (existente.Rol != rol ||
+                 hasher.VerifyHashedPassword(existente, existente.PasswordHash, contrasena) == PasswordVerificationResult.Failed)
+        {
+            existente.Rol = rol;
+            existente.PasswordHash = hasher.HashPassword(existente, contrasena);
+            await usuarios.ActualizarAsync(existente);
+            Logger.Info($"Usuario inicial actualizado con los datos de appsettings.json: {nombre} ({rol}).");
+        }
     }
 }
 #endregion

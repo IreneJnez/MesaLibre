@@ -14,24 +14,39 @@ namespace MesaLibre.Api.Dtos;
 /// </summary>
 public class JuegoGuardarDto
 {
+    // Mensajes en español: sin ErrorMessage, .NET los da en inglés ("The field X must be between...").
+    // En los mensajes, {1} y {2} son el mínimo y el máximo del Range; {1} en StringLength es la longitud máxima.
+
     [Required(ErrorMessage = "El nombre es obligatorio")]
-    [StringLength(200)]
+    [StringLength(200, ErrorMessage = "El nombre no puede superar los {1} caracteres")]
     public string Nombre { get; set; } = string.Empty;
 
-    [StringLength(2000)]
+    [StringLength(2000, ErrorMessage = "La descripción no puede superar los {1} caracteres")]
     public string? Descripcion { get; set; }
 
-    [Range(1, 2100)]
+    [Range(1, 2100, ErrorMessage = "El año debe estar entre {1} y {2}")]
     public int? AnioPublicacion { get; set; }
 
-    [Url] public string? ImagenUrl { get; set; }
+    [Url(ErrorMessage = "La URL de la imagen no es válida (debe empezar por http:// o https://)")]
+    public string? ImagenUrl { get; set; }
 
-    [Range(1, 100)] public int MinJugadores { get; set; } = 1;
-    [Range(1, 100)] public int MaxJugadores { get; set; } = 1;
-    [Range(0, 10000)] public int MinDuracion { get; set; }
-    [Range(0, 10000)] public int MaxDuracion { get; set; }
-    [Range(0, 99)] public int EdadMinima { get; set; }
-    [Range(0, 5)] public double Complejidad { get; set; }
+    [Range(1, 100, ErrorMessage = "El mínimo de jugadores debe estar entre {1} y {2}")]
+    public int MinJugadores { get; set; } = 1;
+
+    [Range(1, 100, ErrorMessage = "El máximo de jugadores debe estar entre {1} y {2}")]
+    public int MaxJugadores { get; set; } = 1;
+
+    [Range(0, 10000, ErrorMessage = "La duración mínima debe estar entre {1} y {2} minutos")]
+    public int MinDuracion { get; set; }
+
+    [Range(0, 10000, ErrorMessage = "La duración máxima debe estar entre {1} y {2} minutos")]
+    public int MaxDuracion { get; set; }
+
+    [Range(0, 99, ErrorMessage = "La edad mínima debe estar entre {1} y {2}")]
+    public int EdadMinima { get; set; }
+
+    [Range(0, 5, ErrorMessage = "La complejidad debe estar entre {1} y {2}")]
+    public double Complejidad { get; set; }
 
     /// <summary>Por nombre. Si alguna no existe, se crea.</summary>
     public List<string> Categorias { get; set; } = new();

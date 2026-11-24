@@ -1,0 +1,41 @@
+<Window x:Class="MesaLibre.WPF.Vistas.LoginWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MesaLibre — Iniciar sesión" Width="400" SizeToContent="Height" WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Background="{DynamicResource FondoVentana}" FocusManager.FocusedElement="{Binding ElementName=tbUsuario}">
+
+    <StackPanel>
+        <!-- Cabecera azul con el nombre de la aplicación -->
+        <Border Background="{DynamicResource CabeceraAzul}" Padding="24,26">
+            <StackPanel HorizontalAlignment="Center">
+                <!-- "Ficha" con las iniciales, como logotipo sencillo -->
+                <Border Width="56" Height="56" CornerRadius="14" Background="#33FFFFFF" HorizontalAlignment="Center" Margin="0,0,0,10">
+                    <TextBlock Text="ML" FontSize="24" FontWeight="Bold" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="MesaLibre" FontSize="26" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" />
+                <TextBlock Text="Tu catálogo de juegos de mesa" Foreground="#E6FFFFFF" HorizontalAlignment="Center" Margin="0,2,0,0" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Margin="28,22,28,20">
+            <TextBlock Text="Usuario" FontWeight="SemiBold" />
+            <TextBox x:Name="tbUsuario" Margin="0,4,0,12" />
+
+            <TextBlock Text="Contraseña" FontWeight="SemiBold" />
+            <PasswordBox x:Name="tbContrasena" Margin="0,4,0,12" />
+
+            <Expander Header="Servidor" Margin="0,0,0,12">
+                <StackPanel Margin="0,6,0,0">
+                    <TextBlock Text="URL de la API" />
+                    <TextBox x:Name="tbUrl" Margin="0,4,0,0" />
+                </StackPanel>
+            </Expander>
+
+            <TextBlock x:Name="tbError" Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed" />
+
+            <!-- Entrar ocupa todo el ancho: es la acción principal -->
+            <Button x:Name="btnEntrar" Content="Entrar" IsDefault="True" Click="Entrar_Click"
+                    Style="{StaticResource BotonAccion}" HorizontalAlignment="Stretch" Margin="0,4,0,6" Padding="0,8" />
+            <Button Content="Cancelar" IsCancel="True" Style="{StaticResource BotonPrincipal}" HorizontalAlignment="Stretch" Margin="0" Padding="0,6" />
+        </StackPanel>
+    </StackPanel>
+</Window>

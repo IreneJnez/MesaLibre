@@ -49,4 +49,15 @@ public class EfUsuarioRepository(MesaLibreDbContext db) : IUsuarioRepository
 
         return usuario;   // EF ya le ha puesto el Id generado por la BD
     }
+
+    public async Task ActualizarAsync(Usuario usuario)
+    {
+        // Se carga con seguimiento (sin AsNoTracking) para que SaveChanges sepa qué ha cambiado
+        Usuario actual = await db.Usuarios.FirstOrDefaultAsync(u => u.Id == usuario.Id)
+            ?? throw new KeyNotFoundException($"No existe el usuario con Id {usuario.Id}.");
+
+        actual.PasswordHash = usuario.PasswordHash;
+        actual.Rol = usuario.Rol;
+        await db.SaveChangesAsync();   // UPDATE Usuarios SET PasswordHash = ..., Rol = ... WHERE Id = ...
+    }
 }

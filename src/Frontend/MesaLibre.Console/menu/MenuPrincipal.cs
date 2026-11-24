@@ -4,7 +4,9 @@
 // ------------------------------------------------------------
 
 using System.Globalization;
-using MesaLibre.Console.Api;
+using System.Net;
+using MesaLibre.Cliente.Api;
+using MesaLibre.Cliente.Api.Modelos;
 using MesaLibre.Domain.Common;
 using MesaLibre.Domain.Filtros;
 
@@ -44,10 +46,10 @@ namespace MesaLibre.Console.menu
                 {
                     pausar = await EjecutarOpcionAsync(opcion);
                 }
-                catch (ApiException ex)
+                catch (HttpRequestException ex)
                 {
                     Pantalla.Error(ex.Message);
-                    if (ex.SinAutorizacion) Pantalla.Aviso("Tendrás que volver a iniciar sesión.");
+                    if (ex.StatusCode == HttpStatusCode.Unauthorized) Pantalla.Aviso("Tendrás que volver a iniciar sesión.");
                 }
 
                 if (pausar) Pantalla.Pausa();
@@ -106,7 +108,7 @@ namespace MesaLibre.Console.menu
                 Pantalla.Ok($"Hola, {token.NombreUsuario} ({token.Rol}). " +
                             $"Tu sesión caduca a las {token.Expira.ToLocalTime():HH:mm}.");
             }
-            catch (ApiException ex)
+            catch (HttpRequestException ex)
             {
                 Pantalla.Error(ex.Message);
             }
@@ -341,12 +343,10 @@ namespace MesaLibre.Console.menu
 
             foreach (JuegoDto j in juegos)
             {
-                string jugadores = j.MinJugadores == j.MaxJugadores ? $"{j.MinJugadores}" : $"{j.MinJugadores}-{j.MaxJugadores}";
-                string duracion = j.MinDuracion == j.MaxDuracion ? $"{j.MaxDuracion}" : $"{j.MinDuracion}-{j.MaxDuracion}";
                 string ranking = j.RankingGeneral > 0 ? j.RankingGeneral.ToString() : "-";
 
                 Pantalla.Escribir($"{j.Id,5}  {Pantalla.Cortar(j.Nombre, 38),-38} {j.AnioPublicacion?.ToString() ?? "-",4}  " +
-                                  $"{jugadores,5}  {duracion,7}  {j.ValoracionMedia.ToString("0.0", Invariante),4}  {ranking,5}");
+                                  $"{j.Jugadores,5}  {j.Duracion,7}  {j.ValoracionMedia.ToString("0.0", Invariante),4}  {ranking,5}");
             }
         }
 
@@ -358,8 +358,8 @@ namespace MesaLibre.Console.menu
 
             if (!string.IsNullOrWhiteSpace(j.Descripcion)) Pantalla.Escribir(j.Descripcion);
             Pantalla.Escribir();
-            Pantalla.Escribir($"  Jugadores:    {j.MinJugadores}-{j.MaxJugadores}");
-            Pantalla.Escribir($"  Duración:     {j.MinDuracion}-{j.MaxDuracion} min");
+            Pantalla.Escribir($"  Jugadores:    {j.Jugadores}");
+            Pantalla.Escribir($"  Duración:     {j.Duracion} min");
             Pantalla.Escribir($"  Edad mínima:  {j.EdadMinima}+");
             Pantalla.Escribir($"  Complejidad:  {j.Complejidad.ToString("0.00", Invariante)} / 5");
             Pantalla.Escribir($"  Valoración:   {j.ValoracionMedia.ToString("0.00", Invariante)} ({j.NumValoraciones} votos)");

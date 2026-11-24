@@ -3,6 +3,7 @@
 // Autora: Irene Jiménez Rubio - 2026
 // ------------------------------------------------------------
 
+using MesaLibre.Data.Configuracion;
 using MesaLibre.Data.EF.ProveedorMySql;
 using MesaLibre.Data.EF.ProveedorSqlite;
 using MesaLibre.Data.EF.Repositorios;
@@ -24,7 +25,7 @@ public static class PersistenciaEfExtensions
     public static IServiceCollection AddPersistenciaMySql(this IServiceCollection servicios, string cadenaConexion)
     {
         servicios.AddDbContext<MySqlMesaLibreDbContext>(o => o.UseMySQL(cadenaConexion));
-        return servicios.AddRepositoriosEf<MySqlMesaLibreDbContext>();
+        return servicios.AddRepositoriosEf<MySqlMesaLibreDbContext>(ModoPersistencia.MySql);
     }
 
     /// <summary>
@@ -35,7 +36,7 @@ public static class PersistenciaEfExtensions
     {
         string cadena = RutaAbsolutaSqlite(cadenaConexion, carpetaBase);
         servicios.AddDbContext<SqliteMesaLibreDbContext>(o => o.UseSqlite(cadena));
-        return servicios.AddRepositoriosEf<SqliteMesaLibreDbContext>();
+        return servicios.AddRepositoriosEf<SqliteMesaLibreDbContext>(ModoPersistencia.Sqlite);
     }
 
     internal static string RutaAbsolutaSqlite(string cadenaConexion, string carpetaBase)
@@ -46,7 +47,7 @@ public static class PersistenciaEfExtensions
         return sb.ToString();
     }
 
-    private static IServiceCollection AddRepositoriosEf<TContexto>(this IServiceCollection servicios)
+    private static IServiceCollection AddRepositoriosEf<TContexto>(this IServiceCollection servicios, ModoPersistencia modo)
         where TContexto : MesaLibreDbContext
     {
         // Los repositorios piden MesaLibreDbContext (la base) y reciben el del proveedor elegido.
@@ -54,7 +55,9 @@ public static class PersistenciaEfExtensions
         // porque NO es seguro entre hilos (al contrario que el DataSet, que es Singleton con lock).
         servicios.AddScoped<MesaLibreDbContext>(sp => sp.GetRequiredService<TContexto>());
 
-        servicios.AddScoped<IJuegoRepository, EfJuegoRepository>();
+        // Keyed: los juegos se registran con la clave de su modo (MySql / Sqlite) porque
+        // conviven con los de memoria. El IJuegoRepository "normal" lo elige Program.cs según OrigenJuegos.
+        servicios.AddKeyedScoped<IJuegoRepository, EfJuegoRepository>(modo);
         servicios.AddScoped<IUsuarioRepository, EfUsuarioRepository>();
         servicios.AddScoped<IInicializadorPersistencia, InicializadorEf>();
         return servicios;

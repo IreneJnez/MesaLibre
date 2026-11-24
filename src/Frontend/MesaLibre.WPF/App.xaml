@@ -1,9 +1,123 @@
 ﻿<Application x:Class="MesaLibre.WPF.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:MesaLibre.WPF"
-             StartupUri="MainWindow.xaml">
+             ShutdownMode="OnExplicitShutdown"
+             ThemeMode="Light">
+    <!-- Sin StartupUri: App.OnStartup muestra primero el login y luego la ventana MDI.
+
+         ThemeMode="Light": tema Fluent de WPF (aspecto de Windows 11) siempre en modo claro.
+         ("System" seguiría el modo claro/oscuro de Windows; "Dark" lo fuerza oscuro.)
+
+         Los colores se piden con {DynamicResource ...}, nunca escritos a mano en las vistas:
+         - Los del tema Fluent (TextFillColorSecondaryBrush, SystemFillColorCriticalBrush...).
+         - Los de la PALETA de abajo: para cambiar el aspecto de toda la aplicación,
+           basta con tocar los colores de esta sección. -->
     <Application.Resources>
-         
+
+        <!-- ═══════════════ PALETA DE MESALIBRE (azul) ═══════════════ -->
+        <Color x:Key="AzulMuyClaro">#FFE8F1FE</Color>
+        <Color x:Key="AzulClaro">#FFBFDBFE</Color>
+        <Color x:Key="Azul">#FF3B82F6</Color>
+        <Color x:Key="AzulIntenso">#FF2563EB</Color>
+        <Color x:Key="AzulOscuro">#FF1D4ED8</Color>
+
+        <!-- Sustituye el color de acento de Windows por nuestro azul en todos los controles del tema
+             (botones de acento, selección, casillas, foco de las cajas de texto...).
+             Al estar aquí, tienen prioridad sobre los del tema Fluent. -->
+        <Color x:Key="SystemAccentColor">#FF3B82F6</Color>
+        <Color x:Key="SystemAccentColorLight1">#FF60A5FA</Color>
+        <Color x:Key="SystemAccentColorLight2">#FF93C5FD</Color>
+        <Color x:Key="SystemAccentColorLight3">#FFBFDBFE</Color>
+        <Color x:Key="SystemAccentColorDark1">#FF2563EB</Color>
+        <Color x:Key="SystemAccentColorDark2">#FF1D4ED8</Color>
+        <Color x:Key="SystemAccentColorDark3">#FF1E40AF</Color>
+        <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="{StaticResource Azul}" />
+        <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#FF60A5FA" />
+        <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="{StaticResource AzulIntenso}" />
+        <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="{StaticResource AzulIntenso}" />
+        <SolidColorBrush x:Key="AccentTextFillColorSecondaryBrush" Color="{StaticResource AzulOscuro}" />
+        <SolidColorBrush x:Key="AccentTextFillColorTertiaryBrush" Color="{StaticResource Azul}" />
+
+        <!-- Colores propios de la aplicación -->
+        <SolidColorBrush x:Key="FondoAreaMdi" Color="#FFEEF3FA" />
+        <SolidColorBrush x:Key="FondoVentana" Color="White" />
+        <SolidColorBrush x:Key="FondoBarraEstado" Color="#FFF5F8FD" />
+        <SolidColorBrush x:Key="FondoSeleccion" Color="{StaticResource AzulMuyClaro}" />
+        <SolidColorBrush x:Key="BordeSuave" Color="#FFDCE4EF" />
+
+        <!-- Barra de título de las ventanas MDI -->
+        <LinearGradientBrush x:Key="BarraTituloActiva" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#FF3B82F6" Offset="0" />
+            <GradientStop Color="#FF60A5FA" Offset="1" />
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="BarraTituloInactiva" Color="#FFE7ECF3" />
+        <SolidColorBrush x:Key="TextoTituloActivo" Color="White" />
+        <SolidColorBrush x:Key="TextoTituloInactivo" Color="#FF64748B" />
+        <SolidColorBrush x:Key="BordeVentanaActiva" Color="#FF93C5FD" />
+
+        <!-- Cabecera azul (login) -->
+        <LinearGradientBrush x:Key="CabeceraAzul" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FF2563EB" Offset="0" />
+            <GradientStop Color="#FF60A5FA" Offset="1" />
+        </LinearGradientBrush>
+
+        <!-- ═══════════════ ESTILOS ═══════════════ -->
+
+        <!-- Botón normal (Cancelar...): el del tema con un poco más de tamaño y margen -->
+        <Style TargetType="Button" x:Key="BotonPrincipal" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="14,5" />
+            <Setter Property="MinWidth" Value="90" />
+            <Setter Property="Margin" Value="4" />
+        </Style>
+
+        <!-- Botón de la acción principal de cada pantalla (Entrar, Guardar, Importar...).
+             Plantilla propia para que use NUESTRO azul en todos los estados (el del tema usa
+             el azul de Windows): normal, ratón encima (más claro), pulsado (más oscuro), desactivado. -->
+        <Style TargetType="Button" x:Key="BotonAccion">
+            <Setter Property="Padding" Value="14,6" />
+            <Setter Property="MinWidth" Value="90" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background">
+                <Setter.Value>
+                    <SolidColorBrush Color="{StaticResource Azul}" />
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Fondo" Background="{TemplateBinding Background}" CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Fondo" Property="Background" Value="#FF60A5FA" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Fondo" Property="Background" Value="{StaticResource AccentFillColorTertiaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Fondo" Property="Background" Value="#FFBFDBFE" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Celdas de las tablas: la fila seleccionada en azul muy claro con texto oscuro
+             (el tema la pinta en azul intenso con texto blanco) -->
+        <Style x:Key="CeldaTabla" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource FondoSeleccion}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource FondoSeleccion}" />
+                    <Setter Property="Foreground" Value="{StaticResource AccentTextFillColorSecondaryBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </Application.Resources>
 </Application>

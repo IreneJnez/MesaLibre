@@ -1,11 +1,12 @@
 <Solution>
   <Folder Name="/Backend/">
-    <Project Path="src/Backend/MesaLibre.Data.EF/MesaLibre.Data.EF.csproj" Id="b4059fdc-8484-4a58-9485-a5c9c9ff9e04" />
     <Project Path="src/Backend/MesaLibre.Api/MesaLibre.Api.csproj" />
+    <Project Path="src/Backend/MesaLibre.Data.EF/MesaLibre.Data.EF.csproj" Id="b4059fdc-8484-4a58-9485-a5c9c9ff9e04" />
     <Project Path="src/Backend/MesaLibre.Data/MesaLibre.Data.csproj" />
     <Project Path="src/Backend/MesaLibre.Domain/MesaLibre.Domain.csproj" />
   </Folder>
   <Folder Name="/Frontend/">
+    <Project Path="src/Frontend/MesaLibre.Cliente/MesaLibre.Cliente.csproj" Id="73f6af49-4bc1-461a-a0e6-1edbd81aea3f" />
     <Project Path="src/Frontend/MesaLibre.Console/MesaLibre.Console.csproj" />
     <Project Path="src/Frontend/MesaLibre.WPF/MesaLibre.WPF.csproj" />
   </Folder>

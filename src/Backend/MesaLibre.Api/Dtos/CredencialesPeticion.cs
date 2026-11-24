@@ -15,10 +15,10 @@ namespace MesaLibre.Api.Dtos;
 public class CredencialesPeticion
 {
     [Required(ErrorMessage = "El nombre de usuario es obligatorio")]
-    [StringLength(50)]
+    [StringLength(50, ErrorMessage = "El nombre de usuario no puede superar los {1} caracteres")]
     public string NombreUsuario { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "La contraseña es obligatoria")]
-    [StringLength(100)]
+    [StringLength(100, ErrorMessage = "La contraseña no puede superar los {1} caracteres")]
     public string Contrasena { get; set; } = string.Empty;
 }

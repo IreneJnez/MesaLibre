@@ -39,7 +39,7 @@ public class AuthController(IUsuarioRepository usuarios, GeneradorTokens generad
             hasher.VerifyHashedPassword(usuario, usuario.PasswordHash, peticion.Contrasena) == PasswordVerificationResult.Failed)
         {
             Logger.Aviso($"Login fallido para '{peticion.NombreUsuario}'.");
-            return Unauthorized(new { mensaje = "Usuario o contraseña incorrectos." });
+            return Problem(detail: "Usuario o contraseña incorrectos.", statusCode: StatusCodes.Status401Unauthorized);
         }
 
         Logger.Info($"Login correcto: {usuario.NombreUsuario} ({usuario.Rol}).");
@@ -56,15 +56,15 @@ public class AuthController(IUsuarioRepository usuarios, GeneradorTokens generad
     {
         // Reglas solo del registro: en el login no se revela la política de contraseñas
         if (peticion.NombreUsuario.Trim().Length < 3)
-            return BadRequest(new { mensaje = "El nombre de usuario debe tener al menos 3 caracteres." });
+            return Problem(detail: "El nombre de usuario debe tener al menos 3 caracteres.", statusCode: StatusCodes.Status400BadRequest);
 
         if (peticion.Contrasena.Length < 8)
-            return BadRequest(new { mensaje = "La contraseña debe tener al menos 8 caracteres." });
+            return Problem(detail: "La contraseña debe tener al menos 8 caracteres.", statusCode: StatusCodes.Status400BadRequest);
 
         if (await usuarios.ExisteAsync(peticion.NombreUsuario))
         {
             Logger.Aviso($"Registro rechazado: '{peticion.NombreUsuario}' ya existe.");
-            return Conflict(new { mensaje = $"El usuario '{peticion.NombreUsuario}' ya existe." });
+            return Problem(detail: $"El usuario '{peticion.NombreUsuario}' ya existe.", statusCode: StatusCodes.Status409Conflict);
         }
 
         Usuario nuevo = new()
