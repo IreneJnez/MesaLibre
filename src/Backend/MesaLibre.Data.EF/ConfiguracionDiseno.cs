@@ -8,7 +8,7 @@ using Microsoft.Extensions.Configuration;
 namespace MesaLibre.Data.EF;
 
 /// <summary>
-/// Solo para las herramientas de "dotnet ef" (migrations add, database update...).
+/// Solo para las Tools de "dotnet ef" (migrations add, database update...).
 /// Lee las cadenas de conexión del appsettings.json de MesaLibre.Api, para usar la misma base de datos que la API.
 /// </summary>
 internal static class ConfiguracionDiseno

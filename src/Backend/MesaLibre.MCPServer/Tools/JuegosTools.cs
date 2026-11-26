@@ -15,7 +15,7 @@ using ModelContextProtocol.Server;
 namespace MesaLibre.MCPServer.Tools;
 
 /// <summary>
-/// Herramientas MCP sobre los juegos.
+/// Tools MCP sobre los juegos.
 /// </summary>
 [McpServerToolType]
 public class JuegosTools(IJuegoRepository repositorio)

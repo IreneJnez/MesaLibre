@@ -20,7 +20,7 @@
                 <MenuItem Header="_Listado (Master)" Click="AbrirMaster_Click" InputGestureText="Ctrl+L" />
                 <MenuItem Header="_Nuevo juego (Detail)" Click="NuevoJuego_Click" InputGestureText="Ctrl+N" />
             </MenuItem>
-            <MenuItem Header="_Herramientas">
+            <MenuItem Header="_Tools">
                 <MenuItem x:Name="MenuConfiguracion" Header="_Configuración / Importar datos" Click="AbrirConfiguracion_Click" />
                 <MenuItem Header="_Asistente MCP" Click="AbrirMcp_Click" InputGestureText="Ctrl+M" />
             </MenuItem>

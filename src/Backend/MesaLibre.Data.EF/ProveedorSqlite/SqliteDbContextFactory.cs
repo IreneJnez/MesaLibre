@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Design;
 namespace MesaLibre.Data.EF.ProveedorSqlite;
 
 /// <summary>
-/// Solo la usan las herramientas de "dotnet ef". El fichero .db se busca en la carpeta de la API,
+/// Solo la usan las Tools de "dotnet ef". El fichero .db se busca en la carpeta de la API,
 /// el mismo que usará la API al arrancar.
 /// </summary>
 public class SqliteDbContextFactory : IDesignTimeDbContextFactory<SqliteMesaLibreDbContext>

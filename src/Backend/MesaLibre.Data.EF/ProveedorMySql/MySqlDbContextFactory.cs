@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Design;
 namespace MesaLibre.Data.EF.ProveedorMySql;
 
 /// <summary>
-/// Solo la usan las herramientas de "dotnet ef". Hace falta porque la API solo registra este DbContext
+/// Solo la usan las Tools de "dotnet ef". Hace falta porque la API solo registra este DbContext
 /// cuando Persistencia:Modo es MySql; así las migraciones se pueden crear con la API en cualquier modo.
 /// "migrations add" no se conecta a MySQL; "database update" sí (usa ConnectionStrings:MySql).
 /// </summary>

@@ -7,7 +7,7 @@ namespace MesaLibre.Domain.Filtros;
 
 /// <summary>
 /// Criterios para buscar juegos. Todos son opcionales: si un campo es null, no filtra.
-/// Lo usarán la API, los clientes y las herramientas del MCP.
+/// Lo usarán la API, los clientes y las Tools del MCP.
 /// </summary>
 public class FiltroJuegos
 {

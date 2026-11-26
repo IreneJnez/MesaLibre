@@ -11,7 +11,7 @@ using MesaLibre.Data.Interfaces;
 using MesaLibre.Domain.Logging;
 
 // Servidor MCP por HTTP (Streamable HTTP).
-// Es una aplicación web aparte de MesaLibre.Api: expone "herramientas" (tools)
+// Es una aplicación web aparte de MesaLibre.Api: expone "Tools" (tools)
 // que un cliente MCP puede descubrir (ListToolsAsync) y ejecutar (CallToolAsync).
 // Carga el .env de la raíz de la solución como variables de entorno (sube carpetas hasta encontrarlo).
 // Tienen prioridad sobre appsettings.json: ConnectionStrings__MySql, Jwt__Clave, UsuariosIniciales__0__Contrasena...

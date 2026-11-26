@@ -91,7 +91,7 @@ public partial class MasterView : UserControl
             Tabla.ItemsSource = resultado.Elementos;
             _totalPaginas = Math.Max(1, resultado.TotalPaginas);
 
-            tbEstado.Text = resultado.Total == 0 ? "No hay juegos. Impórtalos desde Herramientas → Configuración."
+            tbEstado.Text = resultado.Total == 0 ? "No hay juegos. Impórtalos desde Tools → Configuración."
                 : resultado.Total == 1 ? "1 juego" : $"{resultado.Total:N0} juegos";
         }
         catch (HttpRequestException ex)
