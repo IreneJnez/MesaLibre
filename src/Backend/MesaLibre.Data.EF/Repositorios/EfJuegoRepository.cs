@@ -49,6 +49,9 @@ public class EfJuegoRepository(MesaLibreDbContext db) : IJuegoRepository
         if (filtro.Jugadores is int jugadores)
             consulta = consulta.Where(j => j.MinJugadores <= jugadores && j.MaxJugadores >= jugadores);
 
+        if (filtro.JugadoresMaximo is int jugadoresMax)
+            consulta = consulta.Where(j => j.MaxJugadores <= jugadoresMax);
+
         if (filtro.DuracionMaxima is int duracion)
             consulta = consulta.Where(j => j.MaxDuracion <= duracion);
 
@@ -63,6 +66,13 @@ public class EfJuegoRepository(MesaLibreDbContext db) : IJuegoRepository
 
         if (filtro.ValoracionMinima is double vMin)
             consulta = consulta.Where(j => j.ValoracionMedia >= vMin);
+
+        // Los juegos sin precio (null) no cumplen ninguna de las dos condiciones → quedan fuera
+        if (filtro.PrecioMinimo is decimal pMin)
+            consulta = consulta.Where(j => j.PrecioAmazon != null && j.PrecioAmazon >= pMin);
+
+        if (filtro.PrecioMaximo is decimal pMax)
+            consulta = consulta.Where(j => j.PrecioAmazon != null && j.PrecioAmazon <= pMax);
 
         // Navegar por la relación muchos a muchos → EXISTS (SELECT ... JOIN JuegosCategorias ...)
         if (!string.IsNullOrWhiteSpace(filtro.Categoria))

@@ -44,6 +44,9 @@ namespace MesaLibre.Data.DataSets
                 if (filtro.Jugadores is int jugadores)
                     consulta = consulta.Where(r => r.Field<int>("MinJugadores") <= jugadores && r.Field<int>("MaxJugadores") >= jugadores);
 
+                if (filtro.JugadoresMaximo is int jugadoresMax)
+                    consulta = consulta.Where(r => r.Field<int>("MaxJugadores") <= jugadoresMax);
+
                 if (filtro.DuracionMaxima is int duracion)
                     consulta = consulta.Where(r => r.Field<int>("MaxDuracion") <= duracion);
 
@@ -58,6 +61,12 @@ namespace MesaLibre.Data.DataSets
 
                 if (filtro.ValoracionMinima is double vMin)
                     consulta = consulta.Where(r => r.Field<double>("ValoracionMedia") >= vMin);
+
+                if (filtro.PrecioMinimo is decimal pMin)
+                    consulta = consulta.Where(r => r.Field<decimal?>("PrecioAmazon") >= pMin);
+
+                if (filtro.PrecioMaximo is decimal pMax)
+                    consulta = consulta.Where(r => r.Field<decimal?>("PrecioAmazon") <= pMax);
 
                 if (!string.IsNullOrWhiteSpace(filtro.Categoria))
                 {
