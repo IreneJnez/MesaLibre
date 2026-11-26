@@ -1,7 +1,7 @@
 <Solution>
   <Folder Name="/Backend/">
-    <Project Path="MCPCliente/MCPCliente.csproj" Id="da9ccb31-bb45-4793-aa99-ae0ef2a57399" />
-    <Project Path="MesaLibre.MCPServer/MesaLibre.MCPServer.csproj" Id="d9880832-4f11-4dab-80de-3decd8839903" />
+    <Project Path="src/Backend/MesaLibre.MCPCliente/MCPCliente.csproj" Id="da9ccb31-bb45-4793-aa99-ae0ef2a57399" />
+    <Project Path="src/Backend/MesaLibre.MCPServer/MesaLibre.MCPServer.csproj" Id="d9880832-4f11-4dab-80de-3decd8839903" />
     <Project Path="src/Backend/MesaLibre.Api/MesaLibre.Api.csproj" />
     <Project Path="src/Backend/MesaLibre.Data.EF/MesaLibre.Data.EF.csproj" Id="b4059fdc-8484-4a58-9485-a5c9c9ff9e04" />
     <Project Path="src/Backend/MesaLibre.Data/MesaLibre.Data.csproj" />

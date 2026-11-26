@@ -365,3 +365,8 @@ FodyWeavers.xsd
 mesalibre.db
 mesalibre.db-shm
 mesalibre.db-wal
+
+# Variables de entorno con secretos (solo se sube la plantilla .env.example)
+.env
+.env.*
+!.env.example

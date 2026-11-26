@@ -207,7 +207,7 @@ public class EfJuegoRepository(MesaLibreDbContext db) : IJuegoRepository
     #endregion
 
     #region Ayudantes
-    private const string CaracterEscape = "\\";
+    private const string CaracterEscape = "|";
 
     /// <summary>% y _ son comodines en LIKE: si el usuario los escribe, se buscan como texto normal.</summary>
     private static string EscaparLike(string texto) =>

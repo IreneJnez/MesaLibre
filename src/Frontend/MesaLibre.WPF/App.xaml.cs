@@ -19,7 +19,7 @@ namespace MesaLibre.WPF;
 public partial class App : Application
 {
     /// <summary>URL por defecto de la API (perfil "http" de launchSettings.json).</summary>
-    public const string UrlApiPorDefecto = "http://localhost:5028";
+    public const string UrlApiPorDefecto = "https://localhost:7177";
 
     protected override void OnStartup(StartupEventArgs e)
     {

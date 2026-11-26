@@ -7,13 +7,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="DotNetEnv" Version="3.1.1" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\src\Backend\MesaLibre.Data\MesaLibre.Data.csproj" />
-    <ProjectReference Include="..\src\Backend\MesaLibre.Data.EF\MesaLibre.Data.EF.csproj" />
-    <ProjectReference Include="..\src\Backend\MesaLibre.Domain\MesaLibre.Domain.csproj" />
+    <ProjectReference Include="..\MesaLibre.Data\MesaLibre.Data.csproj" />
+    <ProjectReference Include="..\MesaLibre.Data.EF\MesaLibre.Data.EF.csproj" />
+    <ProjectReference Include="..\MesaLibre.Domain\MesaLibre.Domain.csproj" />
   </ItemGroup>
 
 </Project>

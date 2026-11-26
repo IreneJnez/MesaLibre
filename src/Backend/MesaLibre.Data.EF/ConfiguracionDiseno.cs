@@ -17,6 +17,9 @@ internal static class ConfiguracionDiseno
 
     public static string CadenaConexion(string nombre)
     {
+        // El .env de la raíz de la solución (ConnectionStrings__MySql=...) como variables de entorno
+        DotNetEnv.Env.TraversePath().Load();
+
         IConfiguration config = new ConfigurationBuilder()
             .SetBasePath(CarpetaApi)
             .AddJsonFile("appsettings.json", optional: true)

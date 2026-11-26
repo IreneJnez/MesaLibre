@@ -4,6 +4,7 @@
 // // ------------------------------------------------------------
 
 using System.Text.Json.Serialization;
+using DotNetEnv;
 using MesaLibre.Api.Helpers;
 using MesaLibre.Api.Middleware;
 using MesaLibre.Api.Seguridad;
@@ -21,6 +22,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
+// Carga el .env de la raíz de la solución como variables de entorno (sube carpetas hasta encontrarlo).
+// Tienen prioridad sobre appsettings.json: ConnectionStrings__MySql, Jwt__Clave, UsuariosIniciales__0__Contrasena...
+Env.TraversePath().Load();
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers()
@@ -34,9 +39,11 @@ builder.Services.AddExceptionHandler<ManejadorErrores>();
 builder.Services.AddSingleton<CsvJuegoImporter>();
 
 #region Persistencia
-// Patrón Options: "Persistencia" de appsettings.json → PersistenciaOpciones.
+// Patrón Options: "Persistencia" (Persistencia__Modo... en el .env) → PersistenciaOpciones.
 // Se lee aquí (Get) para decidir qué registrar, y se publica (Configure) para inyectar IOptions<PersistenciaOpciones>.
 IConfigurationSection seccionPersistencia = builder.Configuration.GetSection(PersistenciaOpciones.Seccion);
+if (!seccionPersistencia.Exists())
+    throw new InvalidOperationException("Falta Persistencia__Modo en el archivo .env (Memoria, MySql o Sqlite)");
 PersistenciaOpciones persistencia = seccionPersistencia.Get<PersistenciaOpciones>() ?? new PersistenciaOpciones();
 builder.Services.Configure<PersistenciaOpciones>(seccionPersistencia);
 
@@ -50,13 +57,13 @@ switch (persistencia.Modo)
 
     case ModoPersistencia.MySql:
         string cadena = builder.Configuration.GetConnectionString("MySql")
-            ?? throw new InvalidOperationException("Falta ConnectionStrings:MySql en appsettings.json");
+            ?? throw new InvalidOperationException("Falta ConnectionStrings__MySql en el archivo .env");
         builder.Services.AddPersistenciaMySql(cadena);
         break;
 
     case ModoPersistencia.Sqlite:
         string cadenaSqlite = builder.Configuration.GetConnectionString("Sqlite")
-            ?? throw new InvalidOperationException("Falta ConnectionStrings:Sqlite en appsettings.json");
+            ?? throw new InvalidOperationException("Falta ConnectionStrings__Sqlite en el archivo .env");
         builder.Services.AddPersistenciaSqlite(cadenaSqlite, builder.Environment.ContentRootPath);
         break;
 
@@ -78,7 +85,9 @@ builder.Services.AddScoped<IJuegoRepository>(sp =>
 
 #region JWT
 JwtOpciones jwt = builder.Configuration.GetSection(JwtOpciones.Seccion).Get<JwtOpciones>()
-    ?? throw new InvalidOperationException("Falta la sección \"Jwt\" en appsettings.json");
+    ?? throw new InvalidOperationException("Faltan los valores Jwt__... en el archivo .env");
+if (string.IsNullOrWhiteSpace(jwt.Clave))
+    throw new InvalidOperationException("Falta Jwt__Clave en el archivo .env");
 
 builder.Services.Configure<JwtOpciones>(builder.Configuration.GetSection(JwtOpciones.Seccion));
 builder.Services.AddSingleton<GeneradorTokens>();
@@ -139,7 +148,9 @@ await using (AsyncServiceScope ambito = app.Services.CreateAsyncScope())
     IJuegoRepository repositorio = sp.GetRequiredService<IJuegoRepository>();
     if (app.Configuration.GetValue<bool>("Importacion:ImportarAlArrancar") && await repositorio.ContarAsync() == 0)
     {
-        string rutaCsv = RutaArchivos.Buscar(app.Environment.ContentRootPath, app.Configuration["Importacion:RutaCsv"]!);
+        string rutaRelativa = app.Configuration["Importacion:RutaCsv"]
+            ?? throw new InvalidOperationException("Falta Importacion__RutaCsv en el archivo .env");
+        string rutaCsv = RutaArchivos.Buscar(app.Environment.ContentRootPath, rutaRelativa);
         CsvJuegoImporter importador = sp.GetRequiredService<CsvJuegoImporter>();
 
         await repositorio.ImportarAsync(importador.Importar(rutaCsv));
@@ -158,7 +169,7 @@ await using (AsyncServiceScope ambito = app.Services.CreateAsyncScope())
         string nombre = datos["NombreUsuario"]
             ?? throw new InvalidOperationException("Falta NombreUsuario en UsuariosIniciales (appsettings.json)");
         string contrasena = datos["Contrasena"]
-            ?? throw new InvalidOperationException($"Falta la Contrasena de '{nombre}' en UsuariosIniciales");
+            ?? throw new InvalidOperationException($"Falta la contraseña de '{nombre}' en el .env (UsuariosIniciales__N__Contrasena)");
         string rol = datos["Rol"] ?? Roles.Usuario;
         if (rol is not (Roles.Admin or Roles.Usuario))
             throw new InvalidOperationException($"Rol no válido para '{nombre}': {rol} (usa {Roles.Admin} o {Roles.Usuario})");
