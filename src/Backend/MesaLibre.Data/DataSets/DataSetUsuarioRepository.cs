@@ -1,7 +1,7 @@
-﻿// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
+﻿// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
 using System.Data;
 using MesaLibre.Data.Interfaces;
@@ -42,29 +42,12 @@ public class DataSetUsuarioRepository : IUsuarioRepository
         return tabla;
     }
 
-    public Task<Usuario?> ObtenerPorIdAsync(int id)
-    {
-        lock (_bloqueo)
-        {
-            DataRow? fila = _usuarios.Rows.Find(id);
-            return Task.FromResult(fila is null ? null : AUsuario(fila));
-        }
-    }
-
     public Task<Usuario?> ObtenerPorNombreAsync(string nombreUsuario)
     {
         lock (_bloqueo)
         {
             DataRow? fila = BuscarFila(nombreUsuario);
             return Task.FromResult(fila is null ? null : AUsuario(fila));
-        }
-    }
-
-    public Task<bool> ExisteAsync(string nombreUsuario)
-    {
-        lock (_bloqueo)
-        {
-            return Task.FromResult(BuscarFila(nombreUsuario) is not null);
         }
     }
 

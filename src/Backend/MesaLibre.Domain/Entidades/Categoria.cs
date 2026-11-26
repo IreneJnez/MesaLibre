@@ -1,18 +1,11 @@
-﻿// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
+﻿// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
-using System;
-using System.Collections.Generic;
-using System.Text;
+namespace MesaLibre.Domain.Entidades;
 
-namespace MesaLibre.Domain.Entidades
-{
-    public class Categoria
-    {
-        public int Id { get; set; }
-        public string Nombre { get; set; } = null!;
-        public ICollection<Juego> Juegos { get; set; } = new List<Juego>();
-    }
-}
+/// <summary>
+/// Categoría del juego: Economic, Fantasy, Card Game... (columna "categories").
+/// </summary>
+public class Categoria : Catalogo;

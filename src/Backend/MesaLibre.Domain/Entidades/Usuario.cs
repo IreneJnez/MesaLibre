@@ -1,11 +1,7 @@
-﻿// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
-
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
 namespace MesaLibre.Domain.Entidades
 {
@@ -24,9 +20,6 @@ namespace MesaLibre.Domain.Entidades
         public string Rol { get; set; } = Seguridad.Roles.Usuario;
 
         public DateTime FechaAlta { get; set; } = DateTime.UtcNow;
-
-        /// <summary>Su colección: juegos que tiene o quiere.</summary>
-        public ICollection<JuegoUsuario> Juegos { get; set; } = new List<JuegoUsuario>();
     }
 
 }

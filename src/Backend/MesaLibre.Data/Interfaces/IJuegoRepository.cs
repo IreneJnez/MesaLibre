@@ -1,15 +1,12 @@
-﻿// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
+﻿// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
 using MesaLibre.Data.Import;
 using MesaLibre.Domain.Common;
 using MesaLibre.Domain.Entidades;
 using MesaLibre.Domain.Filtros;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MesaLibre.Data.Interfaces
 {

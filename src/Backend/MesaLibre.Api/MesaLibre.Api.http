@@ -91,7 +91,7 @@ Content-Type: application/json
   "minJugadores": 0
 }
 
-### Mínimo mayor que máximo → 400 desde el repositorio (pasa por ManejadorErrores y queda en el log)
+### Mínimo mayor que máximo → 400 de validación (Validate de JuegoGuardarDto), con el error en "maxJugadores"
 POST {{api}}/api/juegos
 Content-Type: application/json
 

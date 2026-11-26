@@ -1,7 +1,7 @@
-﻿// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
+﻿// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
 using CsvHelper.Configuration.Attributes;
 
@@ -14,7 +14,6 @@ namespace MesaLibre.Data.Import
     /// </summary>
     public class FilaCsv
     {
-        [Name("row_id")] public int RowId { get; set; }
         [Name("boardgame")] public string? Nombre { get; set; }
         [Name("release_year")] public int? AnioPublicacion { get; set; }
         [Name("min_players")] public int? MinJugadores { get; set; }
@@ -26,8 +25,6 @@ namespace MesaLibre.Data.Import
         [Name("num_ratings")] public int? NumValoraciones { get; set; }
         [Name("complexity")] public double? Complejidad { get; set; }
         [Name("rank_overall")] public int? RankingGeneral { get; set; }
-        [Name("owned")] public int? Propietarios { get; set; }
-        [Name("wishlisted")] public int? EnListaDeseos { get; set; }
         [Name("amazon_price")] public decimal? PrecioAmazon { get; set; }
         [Name("categories")] public string? Categorias { get; set; }
         [Name("mechanics")] public string? Mecanicas { get; set; }

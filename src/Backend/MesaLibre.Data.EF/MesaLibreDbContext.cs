@@ -1,7 +1,7 @@
-// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
+// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
 using MesaLibre.Domain.Entidades;
 using Microsoft.EntityFrameworkCore;
@@ -24,7 +24,6 @@ public abstract class MesaLibreDbContext(DbContextOptions opciones) : DbContext(
     public DbSet<Mecanica> Mecanicas => Set<Mecanica>();
     public DbSet<Disenador> Disenadores => Set<Disenador>();
     public DbSet<Usuario> Usuarios => Set<Usuario>();
-    public DbSet<JuegoUsuario> JuegosUsuarios => Set<JuegoUsuario>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

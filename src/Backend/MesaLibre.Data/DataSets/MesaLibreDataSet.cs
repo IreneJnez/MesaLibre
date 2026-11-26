@@ -1,12 +1,9 @@
-﻿// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
+﻿// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
-using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Text;
 
 namespace MesaLibre.Data.DataSets
 {
@@ -105,8 +102,6 @@ namespace MesaLibre.Data.DataSets
             t.Columns.Add("ValoracionMedia", typeof(double));
             t.Columns.Add("NumValoraciones", typeof(int));
             t.Columns.Add("RankingGeneral", typeof(int));
-            t.Columns.Add("Propietarios", typeof(int));
-            t.Columns.Add("EnListaDeseos", typeof(int));
             t.Columns.Add("PrecioAmazon", typeof(decimal));  // admite null
         }
 

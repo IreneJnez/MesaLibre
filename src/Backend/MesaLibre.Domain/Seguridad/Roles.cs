@@ -1,11 +1,7 @@
 ﻿// // ------------------------------------------------------------
 // // Proyecto: MesaLibre
-// // Autora: Irene Jiménez Rubio - 2026
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
 // // ------------------------------------------------------------
-
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace MesaLibre.Domain.Seguridad
 {
@@ -18,7 +14,7 @@ namespace MesaLibre.Domain.Seguridad
         /// <summary>Puede hacer todo, incluida la importación del CSV.</summary>
         public const string Admin = "Admin";
 
-        /// <summary>Consulta juegos y gestiona su colección.</summary>
+        /// <summary>Consulta y gestiona juegos; no puede importar el CSV.</summary>
         public const string Usuario = "Usuario";
     }
 }

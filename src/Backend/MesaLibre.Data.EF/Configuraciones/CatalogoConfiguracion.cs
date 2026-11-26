@@ -1,7 +1,7 @@
-// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
+// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
 using MesaLibre.Domain.Entidades;
 using Microsoft.EntityFrameworkCore;
@@ -11,34 +11,20 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace MesaLibre.Data.EF.Configuraciones;
 
 /// <summary>
-/// Categorías, mecánicas y diseñadores son iguales: Id + Nombre único.
+/// Categorías, mecánicas y diseñadores son iguales (heredan de Catalogo): Id + Nombre único.
+/// La configuración se escribe una vez; cada hija solo dice el nombre de su tabla.
+/// Es abstracta para que ApplyConfigurationsFromAssembly use solo las tres de abajo.
 /// </summary>
-internal class CategoriaConfiguracion : IEntityTypeConfiguration<Categoria>
+internal abstract class CatalogoConfiguracion<T>(string tabla) : IEntityTypeConfiguration<T> where T : Catalogo
 {
-    public void Configure(EntityTypeBuilder<Categoria> b)
+    public void Configure(EntityTypeBuilder<T> b)
     {
-        b.ToTable("Categorias");
+        b.ToTable(tabla);
         b.Property(c => c.Nombre).IsRequired().HasMaxLength(100).ForMySQLHasCollation(Colaciones.SinMayusculas);
         b.HasIndex(c => c.Nombre).IsUnique();
     }
 }
 
-internal class MecanicaConfiguracion : IEntityTypeConfiguration<Mecanica>
-{
-    public void Configure(EntityTypeBuilder<Mecanica> b)
-    {
-        b.ToTable("Mecanicas");
-        b.Property(m => m.Nombre).IsRequired().HasMaxLength(100).ForMySQLHasCollation(Colaciones.SinMayusculas);
-        b.HasIndex(m => m.Nombre).IsUnique();
-    }
-}
-
-internal class DisenadorConfiguracion : IEntityTypeConfiguration<Disenador>
-{
-    public void Configure(EntityTypeBuilder<Disenador> b)
-    {
-        b.ToTable("Disenadores");
-        b.Property(d => d.Nombre).IsRequired().HasMaxLength(100).ForMySQLHasCollation(Colaciones.SinMayusculas);
-        b.HasIndex(d => d.Nombre).IsUnique();
-    }
-}
+internal class CategoriaConfiguracion() : CatalogoConfiguracion<Categoria>("Categorias");
+internal class MecanicaConfiguracion() : CatalogoConfiguracion<Mecanica>("Mecanicas");
+internal class DisenadorConfiguracion() : CatalogoConfiguracion<Disenador>("Disenadores");

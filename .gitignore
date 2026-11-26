@@ -361,3 +361,7 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Base de datos SQLite local (se crea al arrancar la API)
+mesalibre.db
+mesalibre.db-shm
+mesalibre.db-wal

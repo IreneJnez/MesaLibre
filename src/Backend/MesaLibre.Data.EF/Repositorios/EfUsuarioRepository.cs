@@ -1,7 +1,7 @@
-// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
+// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
 using MesaLibre.Data.Interfaces;
 using MesaLibre.Domain.Entidades;
@@ -14,20 +14,11 @@ namespace MesaLibre.Data.EF.Repositorios;
 /// </summary>
 public class EfUsuarioRepository(MesaLibreDbContext db) : IUsuarioRepository
 {
-    public Task<Usuario?> ObtenerPorIdAsync(int id) =>
-        db.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id);
-
     public Task<Usuario?> ObtenerPorNombreAsync(string nombreUsuario)
     {
         string nombre = nombreUsuario.Trim();
         // La comparación no distingue mayúsculas gracias a la colación de la columna
         return db.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.NombreUsuario == nombre);
-    }
-
-    public Task<bool> ExisteAsync(string nombreUsuario)
-    {
-        string nombre = nombreUsuario.Trim();
-        return db.Usuarios.AnyAsync(u => u.NombreUsuario == nombre);   // SELECT EXISTS(...)
     }
 
     public async Task<Usuario> CrearAsync(Usuario usuario)

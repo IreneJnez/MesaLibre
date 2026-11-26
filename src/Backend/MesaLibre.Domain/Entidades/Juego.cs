@@ -1,11 +1,7 @@
-﻿// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
-
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
 namespace MesaLibre.Domain.Entidades
 {
@@ -42,8 +38,6 @@ namespace MesaLibre.Domain.Entidades
         public double ValoracionMedia { get; set; }
         public int NumValoraciones { get; set; }
         public int RankingGeneral { get; set; }
-        public int Propietarios { get; set; }
-        public int EnListaDeseos { get; set; }
 
         /// <summary>Precio en Amazon (USD). Falta en casi la mitad de los juegos.</summary>
         public decimal? PrecioAmazon { get; set; }
@@ -52,8 +46,5 @@ namespace MesaLibre.Domain.Entidades
         public ICollection<Categoria> Categorias { get; set; } = new List<Categoria>();
         public ICollection<Mecanica> Mecanicas { get; set; } = new List<Mecanica>();
         public ICollection<Disenador> Disenadores { get; set; } = new List<Disenador>();
-
-        /// <summary>Usuarios que tienen o quieren este juego.</summary>
-        public ICollection<JuegoUsuario> Usuarios { get; set; } = new List<JuegoUsuario>();
     }
 }

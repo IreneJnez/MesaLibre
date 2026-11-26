@@ -1,7 +1,7 @@
-﻿// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
+﻿// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
 using MesaLibre.Api.Dtos;
 using MesaLibre.Api.Seguridad;
@@ -61,7 +61,7 @@ public class AuthController(IUsuarioRepository usuarios, GeneradorTokens generad
         if (peticion.Contrasena.Length < 8)
             return Problem(detail: "La contraseña debe tener al menos 8 caracteres.", statusCode: StatusCodes.Status400BadRequest);
 
-        if (await usuarios.ExisteAsync(peticion.NombreUsuario))
+        if (await usuarios.ObtenerPorNombreAsync(peticion.NombreUsuario) is not null)
         {
             Logger.Aviso($"Registro rechazado: '{peticion.NombreUsuario}' ya existe.");
             return Problem(detail: $"El usuario '{peticion.NombreUsuario}' ya existe.", statusCode: StatusCodes.Status409Conflict);

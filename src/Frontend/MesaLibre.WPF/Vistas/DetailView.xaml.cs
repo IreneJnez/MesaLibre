@@ -1,7 +1,7 @@
-// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
+// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
 using System.Globalization;
 using System.Net.Http;
@@ -18,7 +18,7 @@ namespace MesaLibre.WPF.Vistas;
 /// <summary>
 /// Vista Detail: inserta un juego nuevo (JuegoId null) o edita uno existente.
 ///
-/// Las comprobaciones son las mismas que hace la API (JuegoGuardarDto + ReglasJuego),
+/// Las comprobaciones son las mismas que hace la API (anotaciones y Validate de JuegoGuardarDto),
 /// para avisar antes de enviar. Si aun así la API rechaza algo, se muestra su mensaje.
 /// </summary>
 public partial class DetailView : UserControl, IConfirmarCierre

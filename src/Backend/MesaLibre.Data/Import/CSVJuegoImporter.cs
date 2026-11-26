@@ -1,14 +1,13 @@
-﻿// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
+﻿// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using CsvHelper;
 using CsvHelper.Configuration;
-using MesaLibre.Data.Import;
 using MesaLibre.Domain.Entidades;
 using MesaLibre.Domain.Logging;
 
@@ -73,13 +72,13 @@ namespace MesaLibre.Data.Import
                     Juego juego = CrearJuego(datos);
 
                     foreach (string nombre in Separar(datos.Categorias))
-                        juego.Categorias.Add(ObtenerOCrear(categorias, nombre, n => new Categoria { Nombre = n }));
+                        juego.Categorias.Add(ObtenerOCrear(categorias, nombre));
 
                     foreach (string nombre in Separar(datos.Mecanicas))
-                        juego.Mecanicas.Add(ObtenerOCrear(mecanicas, nombre, n => new Mecanica { Nombre = n }));
+                        juego.Mecanicas.Add(ObtenerOCrear(mecanicas, nombre));
 
                     foreach (string nombre in Separar(datos.Disenadores))
-                        juego.Disenadores.Add(ObtenerOCrear(disenadores, nombre, n => new Disenador { Nombre = n }));
+                        juego.Disenadores.Add(ObtenerOCrear(disenadores, nombre));
 
                     resultado.Juegos.Add(juego);
                 }
@@ -121,8 +120,6 @@ namespace MesaLibre.Data.Import
                 ValoracionMedia = d.ValoracionMedia ?? 0,
                 NumValoraciones = d.NumValoraciones ?? 0,
                 RankingGeneral = d.RankingGeneral ?? 0,
-                Propietarios = d.Propietarios ?? 0,
-                EnListaDeseos = d.EnListaDeseos ?? 0,
                 PrecioAmazon = d.PrecioAmazon
             };
         }
@@ -132,11 +129,11 @@ namespace MesaLibre.Data.Import
             string.IsNullOrWhiteSpace(valor) ? [] : valor.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                        .Distinct(StringComparer.OrdinalIgnoreCase);
 
-        private static T ObtenerOCrear<T>(Dictionary<string, T> catalogo, string nombre, Func<string, T> crear)
+        private static T ObtenerOCrear<T>(Dictionary<string, T> catalogo, string nombre) where T : Catalogo, new()
         {
-            if (!catalogo.TryGetValue(nombre, out T elemento))
+            if (!catalogo.TryGetValue(nombre, out T? elemento))
             {
-                elemento = crear(nombre);
+                elemento = new T { Nombre = nombre };
                 catalogo[nombre] = elemento;
             }
             return elemento;

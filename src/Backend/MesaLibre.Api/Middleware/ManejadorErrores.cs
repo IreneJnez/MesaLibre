@@ -1,6 +1,6 @@
 ﻿// // ------------------------------------------------------------
 // // Proyecto: MesaLibre
-// // Autora: Irene Jiménez Rubio - 2026
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
 // // ------------------------------------------------------------
 
 using MesaLibre.Domain.Logging;
@@ -22,7 +22,6 @@ public class ManejadorErrores(IProblemDetailsService problemDetails) : IExceptio
         {
             ArgumentException => (StatusCodes.Status400BadRequest, "Petición no válida"),
             KeyNotFoundException => (StatusCodes.Status404NotFound, "No encontrado"),
-            FileNotFoundException => (StatusCodes.Status500InternalServerError, "Archivo no encontrado"),
             _ => (StatusCodes.Status500InternalServerError, "Error interno del servidor")
         };
 

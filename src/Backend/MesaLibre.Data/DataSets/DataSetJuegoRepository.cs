@@ -1,19 +1,15 @@
-﻿// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
+﻿// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
-using MesaLibre.Data.Common;
 using MesaLibre.Data.Import;
 using MesaLibre.Data.Interfaces;
 using MesaLibre.Domain.Common;
 using MesaLibre.Domain.Entidades;
 using MesaLibre.Domain.Filtros;
 using MesaLibre.Domain.Logging;
-using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Text;
 
 namespace MesaLibre.Data.DataSets
 {
@@ -117,11 +113,7 @@ namespace MesaLibre.Data.DataSets
         {
             lock (_bloqueo)
             {
-                IReadOnlyList<Categoria> lista = _dsMesaLibre.Categorias.AsEnumerable()
-                    .Select(r => new Categoria { Id = r.Field<int>("Id"), Nombre = r.Field<string>("Nombre")! })
-                    .OrderBy(c => c.Nombre)
-                    .ToList();
-                return Task.FromResult(lista);
+                return Task.FromResult<IReadOnlyList<Categoria>>(Listar<Categoria>(_dsMesaLibre.Categorias.AsEnumerable()));
             }
         }
 
@@ -129,11 +121,7 @@ namespace MesaLibre.Data.DataSets
         {
             lock (_bloqueo)
             {
-                IReadOnlyList<Mecanica> lista = _dsMesaLibre.Mecanicas.AsEnumerable()
-                    .Select(r => new Mecanica { Id = r.Field<int>("Id"), Nombre = r.Field<string>("Nombre")! })
-                    .OrderBy(m => m.Nombre)
-                    .ToList();
-                return Task.FromResult(lista);
+                return Task.FromResult<IReadOnlyList<Mecanica>>(Listar<Mecanica>(_dsMesaLibre.Mecanicas.AsEnumerable()));
             }
         }
         #endregion
@@ -141,8 +129,6 @@ namespace MesaLibre.Data.DataSets
         #region Escritura
         public Task<int> CrearAsync(Juego juego)
         {
-            ReglasJuego.Validar(juego);
-
             lock (_bloqueo)
             {
                 DataRow? fila = _dsMesaLibre.Juegos.NewRow();
@@ -153,15 +139,12 @@ namespace MesaLibre.Data.DataSets
                 VincularCatalogos(juego);
 
                 _dsMesaLibre.AcceptChanges();
-                Logger.Info($"Juego creado: {juego.Id} - {juego.Nombre}");
                 return Task.FromResult(juego.Id);
             }
         }
 
         public Task<bool> ActualizarAsync(Juego juego)
         {
-            ReglasJuego.Validar(juego);
-
             lock (_bloqueo)
             {
                 DataRow? fila = _dsMesaLibre.Juegos.Rows.Find(juego.Id);
@@ -181,7 +164,6 @@ namespace MesaLibre.Data.DataSets
                 VincularCatalogos(juego);
 
                 _dsMesaLibre.AcceptChanges();
-                Logger.Info($"Juego actualizado: {juego.Id} - {juego.Nombre}");
                 return Task.FromResult(true);
             }
         }
@@ -193,11 +175,8 @@ namespace MesaLibre.Data.DataSets
                 DataRow? fila = _dsMesaLibre.Juegos.Rows.Find(id);
                 if (fila is null) return Task.FromResult(false);
 
-                string nombre = fila.Field<string>("Nombre");
                 fila.Delete();          // las relaciones borran en cascada sus filas intermedias
                 _dsMesaLibre.AcceptChanges();
-
-                Logger.Info($"Juego eliminado: {id} - {nombre}");
                 return Task.FromResult(true);
             }
         }
@@ -211,9 +190,9 @@ namespace MesaLibre.Data.DataSets
 
                 try
                 {
-                    foreach (Categoria c in datos.Categorias) c.Id = InsertarCatalogo(_dsMesaLibre.Categorias, c.Nombre);
-                    foreach (Mecanica m in datos.Mecanicas) m.Id = InsertarCatalogo(_dsMesaLibre.Mecanicas, m.Nombre);
-                    foreach (Disenador d in datos.Disenadores) d.Id = InsertarCatalogo(_dsMesaLibre.Disenadores, d.Nombre);
+                    foreach (Catalogo c in datos.Categorias) c.Id = InsertarCatalogo(_dsMesaLibre.Categorias, c.Nombre);
+                    foreach (Catalogo m in datos.Mecanicas) m.Id = InsertarCatalogo(_dsMesaLibre.Mecanicas, m.Nombre);
+                    foreach (Catalogo d in datos.Disenadores) d.Id = InsertarCatalogo(_dsMesaLibre.Disenadores, d.Nombre);
 
                     foreach (Juego juego in datos.Juegos)
                     {
@@ -223,9 +202,9 @@ namespace MesaLibre.Data.DataSets
                         juego.Id = fila.Field<int>("Id");
 
                         // Los catálogos ya tienen Id: el importador comparte los objetos entre juegos
-                        foreach (Categoria c in juego.Categorias) _dsMesaLibre.JuegosCategorias.Rows.Add(juego.Id, c.Id);
-                        foreach (Mecanica m in juego.Mecanicas) _dsMesaLibre.JuegosMecanicas.Rows.Add(juego.Id, m.Id);
-                        foreach (Disenador d in juego.Disenadores) _dsMesaLibre.JuegosDisenadores.Rows.Add(juego.Id, d.Id);
+                        foreach (Catalogo c in juego.Categorias) _dsMesaLibre.JuegosCategorias.Rows.Add(juego.Id, c.Id);
+                        foreach (Catalogo m in juego.Mecanicas) _dsMesaLibre.JuegosMecanicas.Rows.Add(juego.Id, m.Id);
+                        foreach (Catalogo d in juego.Disenadores) _dsMesaLibre.JuegosDisenadores.Rows.Add(juego.Id, d.Id);
                     }
 
                     _dsMesaLibre.EnforceConstraints = true;    // aquí se comprueban claves y relaciones de golpe
@@ -239,7 +218,6 @@ namespace MesaLibre.Data.DataSets
                     throw;
                 }
 
-                Logger.Info($"DataSet cargado con {_dsMesaLibre.Juegos.Rows.Count} juegos");
                 return Task.CompletedTask;
             }
         }
@@ -264,66 +242,55 @@ namespace MesaLibre.Data.DataSets
             fila["ValoracionMedia"] = j.ValoracionMedia;
             fila["NumValoraciones"] = j.NumValoraciones;
             fila["RankingGeneral"] = j.RankingGeneral;
-            fila["Propietarios"] = j.Propietarios;
-            fila["EnListaDeseos"] = j.EnListaDeseos;
             fila["PrecioAmazon"] = (object?)j.PrecioAmazon ?? DBNull.Value;
         }
 
         /// <summary>Convierte una fila en Juego, con sus categorías, mecánicas y diseñadores.</summary>
-        private static Juego Mapear(DataRow r)
+        private static Juego Mapear(DataRow r) => new Juego
         {
-            Juego juego = new Juego
-            {
-                Id              = r.Field<int>("Id"),
-                BggId           = r.Field<int>("BggId"),
-                Nombre          = r.Field<string>("Nombre")!,
-                Descripcion     = r.Field<string?>("Descripcion"),
-                AnioPublicacion = r.Field<int?>("AnioPublicacion"),
-                Url             = r.Field<string?>("Url"),
-                ImagenUrl       = r.Field<string?>("ImagenUrl"),
-                MinJugadores    = r.Field<int>("MinJugadores"),
-                MaxJugadores    = r.Field<int>("MaxJugadores"),
-                MinDuracion     = r.Field<int>("MinDuracion"),
-                MaxDuracion     = r.Field<int>("MaxDuracion"),
-                EdadMinima      = r.Field<int>("EdadMinima"),
-                Complejidad     = r.Field<double>("Complejidad"),
-                ValoracionMedia = r.Field<double>("ValoracionMedia"),
-                NumValoraciones = r.Field<int>("NumValoraciones"),
-                RankingGeneral  = r.Field<int>("RankingGeneral"),
-                Propietarios    = r.Field<int>("Propietarios"),
-                EnListaDeseos   = r.Field<int>("EnListaDeseos"),
-                PrecioAmazon    = r.Field<decimal?>("PrecioAmazon")
-            };
+            Id              = r.Field<int>("Id"),
+            BggId           = r.Field<int>("BggId"),
+            Nombre          = r.Field<string>("Nombre")!,
+            Descripcion     = r.Field<string?>("Descripcion"),
+            AnioPublicacion = r.Field<int?>("AnioPublicacion"),
+            Url             = r.Field<string?>("Url"),
+            ImagenUrl       = r.Field<string?>("ImagenUrl"),
+            MinJugadores    = r.Field<int>("MinJugadores"),
+            MaxJugadores    = r.Field<int>("MaxJugadores"),
+            MinDuracion     = r.Field<int>("MinDuracion"),
+            MaxDuracion     = r.Field<int>("MaxDuracion"),
+            EdadMinima      = r.Field<int>("EdadMinima"),
+            Complejidad     = r.Field<double>("Complejidad"),
+            ValoracionMedia = r.Field<double>("ValoracionMedia"),
+            NumValoraciones = r.Field<int>("NumValoraciones"),
+            RankingGeneral  = r.Field<int>("RankingGeneral"),
+            PrecioAmazon    = r.Field<decimal?>("PrecioAmazon"),
 
             // Fila del juego → filas intermedias → fila del catálogo
-            foreach (var c in Catalogo(r, MesaLibreDataSet.RelJuegoCategorias, MesaLibreDataSet.RelCategoriaJuegos))
-                juego.Categorias.Add(new Categoria { Id = c.Id, Nombre = c.Nombre });
+            Categorias  = CatalogoDe<Categoria>(r, MesaLibreDataSet.RelJuegoCategorias, MesaLibreDataSet.RelCategoriaJuegos),
+            Mecanicas   = CatalogoDe<Mecanica>(r, MesaLibreDataSet.RelJuegoMecanicas, MesaLibreDataSet.RelMecanicaJuegos),
+            Disenadores = CatalogoDe<Disenador>(r, MesaLibreDataSet.RelJuegoDisenadores, MesaLibreDataSet.RelDisenadorJuegos)
+        };
 
-            foreach (var m in Catalogo(r, MesaLibreDataSet.RelJuegoMecanicas, MesaLibreDataSet.RelMecanicaJuegos))
-                juego.Mecanicas.Add(new Mecanica { Id = m.Id, Nombre = m.Nombre });
+        private static List<T> CatalogoDe<T>(DataRow juego, string relHijas, string relPadre) where T : Catalogo, new() =>
+            Listar<T>(juego.GetChildRows(relHijas).Select(h => h.GetParentRow(relPadre)!));
 
-            foreach (var d in Catalogo(r, MesaLibreDataSet.RelJuegoDisenadores, MesaLibreDataSet.RelDisenadorJuegos))
-                juego.Disenadores.Add(new Disenador { Id = d.Id, Nombre = d.Nombre });
-
-            return juego;
-        }
-
-        private static IEnumerable<(int Id, string Nombre)> Catalogo(DataRow juego, string relHijas, string relPadre) =>
-            juego.GetChildRows(relHijas)
-                 .Select(h => h.GetParentRow(relPadre)!)
-                 .Select(p => (p.Field<int>("Id"), p.Field<string>("Nombre")!))
-                 .OrderBy(x => x.Item2);
+        /// <summary>Filas de una tabla de catálogo (Id, Nombre) → objetos ordenados por nombre.</summary>
+        private static List<T> Listar<T>(IEnumerable<DataRow> filas) where T : Catalogo, new() =>
+            filas.Select(f => new T { Id = f.Field<int>("Id"), Nombre = f.Field<string>("Nombre")! })
+                 .OrderBy(c => c.Nombre)
+                 .ToList();
 
         /// <summary>Enlaza el juego con sus catálogos; los que no existen se crean.</summary>
         private void VincularCatalogos(Juego juego)
         {
-            foreach (int id in IdsCatalogo(_dsMesaLibre.Categorias, juego.Categorias.Select(c => (c.Id, c.Nombre))))
+            foreach (int id in IdsCatalogo(_dsMesaLibre.Categorias, juego.Categorias))
                 _dsMesaLibre.JuegosCategorias.Rows.Add(juego.Id, id);
 
-            foreach (int id in IdsCatalogo(_dsMesaLibre.Mecanicas, juego.Mecanicas.Select(m => (m.Id, m.Nombre))))
+            foreach (int id in IdsCatalogo(_dsMesaLibre.Mecanicas, juego.Mecanicas))
                 _dsMesaLibre.JuegosMecanicas.Rows.Add(juego.Id, id);
 
-            foreach (int id in IdsCatalogo(_dsMesaLibre.Disenadores, juego.Disenadores.Select(d => (d.Id, d.Nombre))))
+            foreach (int id in IdsCatalogo(_dsMesaLibre.Disenadores, juego.Disenadores))
                 _dsMesaLibre.JuegosDisenadores.Rows.Add(juego.Id, id);
         }
 
@@ -331,19 +298,19 @@ namespace MesaLibre.Data.DataSets
         /// Resuelve cada elemento a su Id: primero por Id, si no por nombre, y si no existe lo crea.
         /// Devuelve Ids sin repetir.
         /// </summary>
-        private static HashSet<int> IdsCatalogo(DataTable tabla, IEnumerable<(int Id, string Nombre)> elementos)
+        private static HashSet<int> IdsCatalogo(DataTable tabla, IEnumerable<Catalogo> elementos)
         {
             HashSet<int> ids = new HashSet<int>();
 
-            foreach (var (id, nombre) in elementos)
+            foreach (Catalogo elemento in elementos)
             {
-                if (id > 0 && tabla.Rows.Find(id) is not null)
+                if (elemento.Id > 0 && tabla.Rows.Find(elemento.Id) is not null)
                 {
-                    ids.Add(id);
+                    ids.Add(elemento.Id);
                 }
-                else if (!string.IsNullOrWhiteSpace(nombre))
+                else if (!string.IsNullOrWhiteSpace(elemento.Nombre))
                 {
-                    ids.Add(BuscarIdPorNombre(tabla, nombre) ?? InsertarCatalogo(tabla, nombre));
+                    ids.Add(BuscarIdPorNombre(tabla, elemento.Nombre) ?? InsertarCatalogo(tabla, elemento.Nombre));
                 }
                 else
                 {

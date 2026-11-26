@@ -1,6 +1,6 @@
 ﻿// // ------------------------------------------------------------
 // // Proyecto: MesaLibre
-// // Autora: Irene Jiménez Rubio - 2026
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
 // // ------------------------------------------------------------
 
 using System.ComponentModel.DataAnnotations;
@@ -10,9 +10,9 @@ namespace MesaLibre.Api.Dtos;
 /// <summary>
 /// Lo que el cliente envía para crear o editar un juego.
 /// No lleva Id (va en la URL) ni datos de BGG como valoraciones o ranking.
-/// [ApiController] valida estas anotaciones y devuelve 400 solo, sin escribir código.
+/// [ApiController] valida estas anotaciones y Validate() y devuelve 400 solo, sin escribir código.
 /// </summary>
-public class JuegoGuardarDto
+public class JuegoGuardarDto : IValidatableObject
 {
     // Mensajes en español: sin ErrorMessage, .NET los da en inglés ("The field X must be between...").
     // En los mensajes, {1} y {2} son el mínimo y el máximo del Range; {1} en StringLength es la longitud máxima.
@@ -52,5 +52,19 @@ public class JuegoGuardarDto
     public List<string> Categorias { get; set; } = new();
     public List<string> Mecanicas { get; set; } = new();
     public List<string> Disenadores { get; set; } = new();
+
+    /// <summary>
+    /// Reglas que comparan dos campos (las anotaciones solo miran cada campo por separado).
+    /// Se ejecuta después de las anotaciones: si alguna falla, esto no llega a comprobarse.
+    /// El error se asocia al campo, igual que el de una anotación.
+    /// </summary>
+    public IEnumerable<ValidationResult> Validate(ValidationContext contexto)
+    {
+        if (MaxJugadores < MinJugadores)
+            yield return new ValidationResult("El máximo de jugadores no puede ser menor que el mínimo", [nameof(MaxJugadores)]);
+
+        if (MaxDuracion < MinDuracion)
+            yield return new ValidationResult("La duración máxima no puede ser menor que la mínima", [nameof(MaxDuracion)]);
+    }
 }
 

@@ -1,7 +1,7 @@
-﻿// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
+﻿// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
 using MesaLibre.Domain.Entidades;
 
@@ -12,11 +12,8 @@ namespace MesaLibre.Data.Interfaces;
 /// </summary>
 public interface IUsuarioRepository
 {
-    Task<Usuario?> ObtenerPorIdAsync(int id);
-
+    /// <summary>Sin distinguir mayúsculas. Devuelve null si no existe.</summary>
     Task<Usuario?> ObtenerPorNombreAsync(string nombreUsuario);
-
-    Task<bool> ExisteAsync(string nombreUsuario);
 
     Task<Usuario> CrearAsync(Usuario usuario);
 

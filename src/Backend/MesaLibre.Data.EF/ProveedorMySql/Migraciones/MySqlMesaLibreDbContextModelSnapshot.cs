@@ -125,9 +125,6 @@ namespace MesaLibre.Data.EF.ProveedorMySql.Migraciones
                     b.Property<int>("EdadMinima")
                         .HasColumnType("int");
 
-                    b.Property<int>("EnListaDeseos")
-                        .HasColumnType("int");
-
                     b.Property<string>("ImagenUrl")
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
@@ -157,9 +154,6 @@ namespace MesaLibre.Data.EF.ProveedorMySql.Migraciones
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
-                    b.Property<int>("Propietarios")
-                        .HasColumnType("int");
-
                     b.Property<int>("RankingGeneral")
                         .HasColumnType("int");
 
@@ -177,33 +171,6 @@ namespace MesaLibre.Data.EF.ProveedorMySql.Migraciones
                     b.HasIndex("Nombre");
 
                     b.ToTable("Juegos", (string)null);
-                });
-
-            modelBuilder.Entity("MesaLibre.Domain.Entidades.JuegoUsuario", b =>
-                {
-                    b.Property<int>("UsuarioId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("JuegoId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Estado")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("varchar(20)");
-
-                    b.Property<DateTime>("FechaAnadido")
-                        .HasColumnType("datetime(6)");
-
-                    b.Property<string>("Notas")
-                        .HasMaxLength(1000)
-                        .HasColumnType("varchar(1000)");
-
-                    b.HasKey("UsuarioId", "JuegoId");
-
-                    b.HasIndex("JuegoId");
-
-                    b.ToTable("JuegosUsuarios", (string)null);
                 });
 
             modelBuilder.Entity("MesaLibre.Domain.Entidades.Mecanica", b =>
@@ -302,35 +269,6 @@ namespace MesaLibre.Data.EF.ProveedorMySql.Migraciones
                         .HasForeignKey("MecanicaId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("MesaLibre.Domain.Entidades.JuegoUsuario", b =>
-                {
-                    b.HasOne("MesaLibre.Domain.Entidades.Juego", "Juego")
-                        .WithMany("Usuarios")
-                        .HasForeignKey("JuegoId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("MesaLibre.Domain.Entidades.Usuario", "Usuario")
-                        .WithMany("Juegos")
-                        .HasForeignKey("UsuarioId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Juego");
-
-                    b.Navigation("Usuario");
-                });
-
-            modelBuilder.Entity("MesaLibre.Domain.Entidades.Juego", b =>
-                {
-                    b.Navigation("Usuarios");
-                });
-
-            modelBuilder.Entity("MesaLibre.Domain.Entidades.Usuario", b =>
-                {
-                    b.Navigation("Juegos");
                 });
 #pragma warning restore 612, 618
         }

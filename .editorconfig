@@ -1,5 +1,5 @@
 root = true
 
 [*.cs]
-file_header_template = // ------------------------------------------------------------\n// Proyecto: MesaLibre\n// Autora: Irene Jiménez Rubio - 2026\n// ------------------------------------------------------------
+file_header_template = // ------------------------------------------------------------\n// Proyecto: MesaLibre\n// Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026\n// ------------------------------------------------------------
 dotnet_diagnostic.IDE0073.severity = warning

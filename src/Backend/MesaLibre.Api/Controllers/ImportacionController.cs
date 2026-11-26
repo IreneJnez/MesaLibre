@@ -1,7 +1,7 @@
-﻿// ------------------------------------------------------------
-// Proyecto: MesaLibre
-// Autora: Irene Jiménez Rubio - 2026
-// ------------------------------------------------------------
+﻿// // ------------------------------------------------------------
+// // Proyecto: MesaLibre
+// // Autores: Irene Jiménez Rubio y Francisco Javier Carrillo Carrillo - 2026
+// // ------------------------------------------------------------
 
 using MesaLibre.Api.Helpers;
 using MesaLibre.Data.Configuracion;
@@ -68,8 +68,8 @@ namespace MesaLibre.Api.Controllers
             await repositorio.ImportarAsync(datos);
 
             origen.Activo = elegido;
-            Logger.Info($"Importación en {elegido}: {datos.Juegos.Count} juegos en {datos.TiempoMs} ms. " +
-                        $"Origen activo de los juegos: {elegido}.");
+            // El detalle (juegos, catálogos, tiempo) ya lo escribe el importador
+            Logger.Info($"Importación guardada en {elegido}. Origen activo de los juegos: {elegido}.");
 
             return Ok(new
             {

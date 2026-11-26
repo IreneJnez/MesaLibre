@@ -123,9 +123,6 @@ namespace MesaLibre.Data.EF.ProveedorSqlite.Migraciones
                     b.Property<int>("EdadMinima")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("EnListaDeseos")
-                        .HasColumnType("INTEGER");
-
                     b.Property<string>("ImagenUrl")
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
@@ -155,9 +152,6 @@ namespace MesaLibre.Data.EF.ProveedorSqlite.Migraciones
                         .HasPrecision(10, 2)
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("Propietarios")
-                        .HasColumnType("INTEGER");
-
                     b.Property<int>("RankingGeneral")
                         .HasColumnType("INTEGER");
 
@@ -175,33 +169,6 @@ namespace MesaLibre.Data.EF.ProveedorSqlite.Migraciones
                     b.HasIndex("Nombre");
 
                     b.ToTable("Juegos", (string)null);
-                });
-
-            modelBuilder.Entity("MesaLibre.Domain.Entidades.JuegoUsuario", b =>
-                {
-                    b.Property<int>("UsuarioId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("JuegoId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Estado")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateTime>("FechaAnadido")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Notas")
-                        .HasMaxLength(1000)
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("UsuarioId", "JuegoId");
-
-                    b.HasIndex("JuegoId");
-
-                    b.ToTable("JuegosUsuarios", (string)null);
                 });
 
             modelBuilder.Entity("MesaLibre.Domain.Entidades.Mecanica", b =>
@@ -300,35 +267,6 @@ namespace MesaLibre.Data.EF.ProveedorSqlite.Migraciones
                         .HasForeignKey("MecanicaId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("MesaLibre.Domain.Entidades.JuegoUsuario", b =>
-                {
-                    b.HasOne("MesaLibre.Domain.Entidades.Juego", "Juego")
-                        .WithMany("Usuarios")
-                        .HasForeignKey("JuegoId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("MesaLibre.Domain.Entidades.Usuario", "Usuario")
-                        .WithMany("Juegos")
-                        .HasForeignKey("UsuarioId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Juego");
-
-                    b.Navigation("Usuario");
-                });
-
-            modelBuilder.Entity("MesaLibre.Domain.Entidades.Juego", b =>
-                {
-                    b.Navigation("Usuarios");
-                });
-
-            modelBuilder.Entity("MesaLibre.Domain.Entidades.Usuario", b =>
-                {
-                    b.Navigation("Juegos");
                 });
 #pragma warning restore 612, 618
         }
