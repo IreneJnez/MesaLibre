@@ -30,6 +30,10 @@
                 </StackPanel>
             </Expander>
 
+            <!-- Estado de la API: "Esperando a la API..." hasta que responde, luego "API conectada" -->
+            <TextBlock x:Name="tbEstadoApi" TextWrapping="Wrap" Margin="0,0,0,12"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
             <TextBlock x:Name="tbError" Foreground="{DynamicResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed" />
 
             <!-- Entrar ocupa todo el ancho: es la acción principal -->

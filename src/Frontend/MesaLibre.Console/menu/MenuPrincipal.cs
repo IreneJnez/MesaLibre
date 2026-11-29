@@ -9,6 +9,7 @@ using MesaLibre.Cliente.Api;
 using MesaLibre.Cliente.Api.Modelos;
 using MesaLibre.Domain.Common;
 using MesaLibre.Domain.Filtros;
+using MesaLibre.Domain.Logging;
 
 namespace MesaLibre.Console.menu
 {
@@ -137,6 +138,7 @@ namespace MesaLibre.Console.menu
                 ? "  8. Importar el dataset de Kaggle (CSV)"
                 : "  8. Importar el dataset de Kaggle (CSV)  [solo Admin]");
             Pantalla.Escribir("  9. Cerrar sesión");
+            Pantalla.Escribir(" 10. Consultas en lenguaje natural (MCP)");
             Pantalla.Escribir("  0. Salir");
             Pantalla.Escribir();
         }
@@ -157,8 +159,9 @@ namespace MesaLibre.Console.menu
                 case "9":
                     api.CerrarSesion();
                     return false;
+                case "10": await AsistenteMcpAsync(); return false;   // tiene su propio bucle de preguntas
                 default:
-                    Pantalla.Error("Opción no válida. Escribe un número del 0 al 9.");
+                    Pantalla.Error("Opción no válida. Escribe un número del 0 al 10.");
                     return true;
             }
         }
@@ -321,6 +324,53 @@ namespace MesaLibre.Console.menu
             Pantalla.Escribir($"  Diseñadores:  {r.Disenadores}");
             Pantalla.Escribir($"  Filas saltadas: {r.FilasSaltadas}");
             Pantalla.Escribir($"  Tiempo de lectura del CSV: {r.TiempoMs} ms");
+        }
+        #endregion
+
+        #region MCP
+        /// <summary>
+        /// Conversación en lenguaje natural. La API enruta cada pregunta (reglas o LLM según Mcp__Enrutador)
+        /// y llama a la tool del servidor MCP. Enter en blanco vuelve al menú.
+        /// </summary>
+        private async Task AsistenteMcpAsync()
+        {
+            Pantalla.Titulo("Consultas en lenguaje natural (MCP)");
+            Pantalla.Info("Ejemplos: \"juegos de máximo 4 jugadores y 60 minutos\" · \"juegos entre 20 y 50 dólares\" ·");
+            Pantalla.Info("          \"algo sencillo para niños de 8 años\" · \"¿qué categorías hay?\"");
+            Pantalla.Info("Pulsa Enter sin escribir nada para volver al menú.");
+
+            while (true)
+            {
+                Pantalla.Escribir();
+                string pregunta = Pantalla.Leer("Tú");
+                if (pregunta.Length == 0) return;
+
+                Pantalla.Info("Pensando...");
+
+                try
+                {
+                    RespuestaMcpDto respuesta = await api.PreguntarMcpAsync(pregunta);
+
+                    Pantalla.Info($"Asistente [{respuesta.Origen}]:");
+                    if (respuesta.EsError)
+                    {
+                        Pantalla.Aviso(respuesta.RespuestaLegible());
+                        Logger.Aviso($"Pregunta MCP sin respuesta válida: \"{pregunta}\" → {respuesta.Respuesta}");
+                    }
+                    else
+                    {
+                        Pantalla.Escribir(respuesta.RespuestaLegible());
+                        Logger.Info($"Pregunta MCP: \"{pregunta}\" → {respuesta.Origen}");
+                    }
+                }
+                catch (HttpRequestException ex) when (ex.StatusCode != HttpStatusCode.Unauthorized)
+                {
+                    // El error se enseña y se puede seguir preguntando.
+                    // Un 401 sí sale de aquí: EjecutarAsync lo muestra y pide iniciar sesión otra vez.
+                    Logger.Error($"Ha habido un error con la pregunta MCP \"{pregunta}\"", ex);
+                    Pantalla.Error(ex.Message);
+                }
+            }
         }
         #endregion
 

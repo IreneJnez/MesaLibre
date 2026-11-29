@@ -34,8 +34,10 @@ public class JuegosTools(IJuegoRepository repositorio)
 
     // Regla 1: "Jugadores MÁXIMO X, tiempo MÁXIMO X → los 15 primeros del ranking"
     [McpServerTool(Name = "juegos_por_jugadores_y_duracion")]
-    [Description("Devuelve los 15 juegos mejor posicionados en el ranking que son para como mucho " +
-                 "el número de jugadores indicado y cuya partida dura como mucho los minutos indicados.")]
+    [Description("Devuelve los 15 juegos mejor posicionados en el ranking que son para COMO MÁXIMO " +
+                 "el número de jugadores indicado (su máximo de jugadores no lo supera) y cuya partida " +
+                 "dura como mucho los minutos indicados. Úsala solo si el usuario dice 'máximo', " +
+                 "'como mucho' o 'hasta' N jugadores.")]
     public async Task<IReadOnlyList<JuegoResumen>> JuegosPorJugadoresYDuracion(
         [Description("Número máximo de jugadores.")] int jugadoresMaximo,
         [Description("Duración máxima de la partida en minutos.")] int minutosMaximo)
@@ -50,6 +52,30 @@ public class JuegosTools(IJuegoRepository repositorio)
         return await BuscarTopAsync(new FiltroJuegos
         {
             JugadoresMaximo = jugadoresMaximo,
+            DuracionMaxima = minutosMaximo
+        });
+    }
+
+    // Sin regla: la usa el LLM para "exactamente N jugadores" o "de N jugadores"
+    [McpServerTool(Name = "juegos_para_jugadores_y_duracion")]
+    [Description("Devuelve los 15 juegos mejor posicionados en el ranking que se pueden jugar con " +
+                 "EXACTAMENTE el número de jugadores indicado (ese número está entre su mínimo y su máximo) " +
+                 "y cuya partida dura como mucho los minutos indicados. Úsala cuando el usuario pide juegos " +
+                 "'de', 'para' o 'exactamente' N jugadores, sin decir 'máximo'.")]
+    public async Task<IReadOnlyList<JuegoResumen>> JuegosParaJugadoresYDuracion(
+        [Description("Número exacto de jugadores que van a jugar.")] int jugadores,
+        [Description("Duración máxima de la partida en minutos.")] int minutosMaximo)
+    {
+        Logger.Info($"MCP tool juegos_para_jugadores_y_duracion: jugadores={jugadores}, minutosMaximo={minutosMaximo}");
+
+        if (jugadores < 1)
+            throw Rechazar("El número de jugadores debe ser 1 o más.");
+        if (minutosMaximo < 1)
+            throw Rechazar("La duración máxima debe ser de 1 minuto o más.");
+
+        return await BuscarTopAsync(new FiltroJuegos
+        {
+            Jugadores = jugadores,
             DuracionMaxima = minutosMaximo
         });
     }

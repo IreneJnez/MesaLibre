@@ -4,9 +4,12 @@
 // // ------------------------------------------------------------
 
 using System.Collections.ObjectModel;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
 using MesaLibre.Cliente.Api;
+using MesaLibre.Cliente.Api.Modelos;
+using MesaLibre.Domain.Logging;
 
 namespace MesaLibre.WPF.Vistas;
 
@@ -26,16 +29,48 @@ public partial class McpView : UserControl
         Loaded += (_, _) => tbPregunta.Focus();
     }
 
-    private void Enviar_Click(object sender, RoutedEventArgs e)
+    private async void Enviar_Click(object sender, RoutedEventArgs e)
     {
         string pregunta = tbPregunta.Text.Trim();
         if (pregunta.Length == 0) return;
 
-        _mensajes.Add($"Tú: {pregunta}");
+        Anadir($"Tú: {pregunta}");
         tbPregunta.Clear();
 
-        // TODO: enviar la pregunta al servidor MCP / LLM y añadir la respuesta
-        _mensajes.Add("Asistente: (pendiente de conectar con el MCP)");
-        Conversacion.ScrollIntoView(_mensajes[^1]);
+        // Mientras se espera (el LLM puede tardar unos segundos) no se puede enviar otra pregunta
+        btnEnviar.IsEnabled = false;
+        tbPregunta.IsEnabled = false;
+        Anadir("Asistente: pensando...");
+
+        try
+        {
+            RespuestaMcpDto respuesta = await _api.PreguntarMcpAsync(pregunta);
+            _mensajes.RemoveAt(_mensajes.Count - 1);   // quita el "pensando..."
+
+            Anadir($"Asistente [{respuesta.Origen}]:{Environment.NewLine}{respuesta.RespuestaLegible()}");
+
+            if (respuesta.EsError)
+                Logger.Aviso($"Pregunta MCP sin respuesta válida: \"{pregunta}\" → {respuesta.Respuesta}");
+            else
+                Logger.Info($"Pregunta MCP: \"{pregunta}\" → {respuesta.Origen}");
+        }
+        catch (HttpRequestException ex)
+        {
+            _mensajes.RemoveAt(_mensajes.Count - 1);
+            Logger.Error($"Ha habido un error con la pregunta MCP \"{pregunta}\"", ex);
+            Anadir($"Asistente (error): {ex.Message}");
+        }
+        finally
+        {
+            btnEnviar.IsEnabled = true;
+            tbPregunta.IsEnabled = true;
+            tbPregunta.Focus();
+        }
+    }
+
+    private void Anadir(string mensaje)
+    {
+        _mensajes.Add(mensaje);
+        Conversacion.ScrollIntoView(mensaje);
     }
 }

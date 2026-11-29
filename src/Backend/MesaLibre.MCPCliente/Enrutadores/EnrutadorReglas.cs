@@ -18,6 +18,9 @@ public class EnrutadorReglas : IEnrutador
 {
     #region Expresiones regulares
     private static readonly Regex NumeroJugadores = new Regex(@"(\d+)\s*(personas|jugadores)");
+    // "maximo 4 jugadores", "como mucho 4 personas", "hasta 4 jugadores", "4 jugadores como maximo"
+    private static readonly Regex JugadoresMaximo = new Regex(
+        @"(?:maximo|como mucho|hasta|no mas de)\s+(?:de\s+)?(\d+)\s*(?:personas|jugadores)|(\d+)\s*(?:personas|jugadores)\s+(?:como\s+)?maximo\b");
     private static readonly Regex NumeroMinutos = new Regex(@"(\d+)\s*(minutos|min)\b");
     private static readonly Regex NumeroHoras = new Regex(@"(\d+)\s*horas?\b");
     private static readonly Regex EntreDosPrecios = new Regex(@"entre\s*\$?\s*(\d+(?:[.,]\d+)?)\s*\$?\s*(?:dolares|usd)?\s*y\s*\$?\s*(\d+(?:[.,]\d+)?)");
@@ -118,12 +121,19 @@ public class EnrutadorReglas : IEnrutador
         return llamada;
     }
 
-    /// <summary>"Máximo 4 jugadores y 60 minutos" → juegos_por_jugadores_y_duracion</summary>
+    /// <summary>
+    /// "Máximo 4 jugadores y 60 minutos" → juegos_por_jugadores_y_duracion
+    /// Solo si se dice "máximo" (o "como mucho", "hasta"...). "De 4 jugadores" o "exactamente 4 jugadores"
+    /// no encajan aquí: pasan al LLM, que usará juegos_para_jugadores_y_duracion.
+    /// </summary>
     private LlamadaTool? ReglaJugadoresYDuracion(string texto)
     {
-        Match jugadores = NumeroJugadores.Match(texto);
+        Match jugadores = JugadoresMaximo.Match(texto);
         if (!jugadores.Success)
             return null;
+
+        // El número está en el grupo 1 ("maximo 4 jugadores") o en el 2 ("4 jugadores como maximo")
+        string numero = jugadores.Groups[1].Success ? jugadores.Groups[1].Value : jugadores.Groups[2].Value;
 
         // La duración puede venir en minutos o en horas
         int minutos;
@@ -138,7 +148,7 @@ public class EnrutadorReglas : IEnrutador
             return null;
 
         LlamadaTool llamada = new LlamadaTool { Tool = "juegos_por_jugadores_y_duracion" };
-        llamada.Argumentos["jugadoresMaximo"] = int.Parse(jugadores.Groups[1].Value);
+        llamada.Argumentos["jugadoresMaximo"] = int.Parse(numero);
         llamada.Argumentos["minutosMaximo"] = minutos;
         return llamada;
     }

@@ -16,6 +16,9 @@ using MesaLibre.Data.Interfaces;
 using MesaLibre.Domain.Entidades;
 using MesaLibre.Domain.Logging;
 using MesaLibre.Domain.Seguridad;
+using MesaLibre.MCPCliente;
+using MesaLibre.MCPCliente.Configuracion;
+using MesaLibre.MCPCliente.Enrutadores;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -119,6 +122,49 @@ builder.Services.AddAuthorizationBuilder()
     .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 #endregion
 
+#region MCP
+// Patrón Options: "Mcp" (Mcp__Enrutador, Mcp__UrlServidor, Mcp__Groq__... en el .env) → McpOpciones.
+IConfigurationSection seccionMcp = builder.Configuration.GetSection(McpOpciones.Seccion);
+McpOpciones mcp = seccionMcp.Get<McpOpciones>() ?? new McpOpciones();
+builder.Services.Configure<McpOpciones>(seccionMcp);
+
+builder.Services.AddSingleton(new ClienteMcp(mcp));
+builder.Services.AddSingleton<EnrutadorReglas>();
+
+// Único sitio que sabe qué enrutador se usa. McpController solo conoce AsistenteMcp.
+bool hayApiKeyGroq = !string.IsNullOrWhiteSpace(mcp.Groq.ApiKey);
+if (hayApiKeyGroq)
+    builder.Services.AddSingleton(sp => new EnrutadorLlm(sp.GetRequiredService<ClienteMcp>(), mcp));
+
+switch (mcp.Enrutador)
+{
+    case ModoEnrutador.Reglas:
+        // Reglas primero; lo que no encaje va al LLM (si hay API key de Groq)
+        if (!hayApiKeyGroq)
+            Logger.Aviso("Enrutador MCP en modo Reglas sin Mcp__Groq__ApiKey: las preguntas sin regla no pasarán al LLM");
+
+        builder.Services.AddSingleton(sp =>
+        {
+            List<IEnrutador> enrutadores = new() { sp.GetRequiredService<EnrutadorReglas>() };
+            if (hayApiKeyGroq)
+                enrutadores.Add(sp.GetRequiredService<EnrutadorLlm>());
+            return new AsistenteMcp(sp.GetRequiredService<ClienteMcp>(), enrutadores);
+        });
+        break;
+
+    case ModoEnrutador.Llm:
+        if (!hayApiKeyGroq)
+            throw new InvalidOperationException("Mcp__Enrutador=Llm necesita Mcp__Groq__ApiKey en el archivo .env");
+
+        builder.Services.AddSingleton(sp => new AsistenteMcp(sp.GetRequiredService<ClienteMcp>(),
+            new List<IEnrutador> { sp.GetRequiredService<EnrutadorLlm>() }));
+        break;
+
+    default:
+        throw new InvalidOperationException($"Modo de enrutador no soportado: {mcp.Enrutador} (usa Reglas o Llm)");
+}
+#endregion
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -194,5 +240,6 @@ await using (AsyncServiceScope ambito = app.Services.CreateAsyncScope())
 }
 #endregion
 
-Logger.Info($"MesaLibre.Api arrancada (persistencia: {persistencia.Modo})");
+Logger.Info($"MesaLibre.Api arrancada (persistencia: {persistencia.Modo}, " +
+            $"enrutador MCP: {app.Services.GetRequiredService<AsistenteMcp>().Descripcion})");
 app.Run();

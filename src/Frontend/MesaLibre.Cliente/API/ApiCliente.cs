@@ -142,6 +142,12 @@ public class ApiCliente
         EnviarAsync<EstadoImportacionDto>(HttpMethod.Get, "api/importacion/estado");
     #endregion
 
+    #region MCP
+    /// <summary>Pregunta en lenguaje natural. La API la enruta (reglas / LLM) y llama a la tool del servidor MCP.</summary>
+    public Task<RespuestaMcpDto> PreguntarMcpAsync(string pregunta) =>
+        EnviarAsync<RespuestaMcpDto>(HttpMethod.Post, "api/mcp/preguntar", new { Pregunta = pregunta });
+    #endregion
+
     #region Ayudantes HTTP
     private async Task<T> EnviarAsync<T>(HttpMethod metodo, string ruta, object? cuerpo = null, bool necesitaToken = true)
     {
